@@ -1,0 +1,8 @@
+# Visual theme only — no effect on behaviour. Quiet, editorial palette.
+[theme]
+base = "light"
+primaryColor = "#111827"
+backgroundColor = "#FAFAFA"
+secondaryBackgroundColor = "#F4F4F5"
+textColor = "#111827"
+font = "sans serif"
