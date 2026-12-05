@@ -93,6 +93,8 @@ class CandidateDecision(BaseModel):
     name: str
     decision: Literal["suggest", "not_now", "not_relevant"]
     reason: str = Field(description="one sentence; cite the fact that drove the decision")
+    suggestion: Optional[Suggestion] = Field(None,
+        description="REQUIRED when decision is 'suggest' or 'not_now': the step with this person, timed to respect their constraints")
 
 
 class ConversationOutcome(RelationshipUpdate):

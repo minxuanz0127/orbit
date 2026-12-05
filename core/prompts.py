@@ -57,7 +57,7 @@ _SUGGESTION_RULES = """
 - no_action_needed: true if nothing is genuinely useful right now. Suggesting nothing is fine.
 """
 
-CONVERSATION_OUTCOME_V = "v2.0 (E1+E2)"
+CONVERSATION_OUTCOME_V = "v2.1 (E1 revised + E2)"
 CONVERSATION_OUTCOME = """
 The student just logged the conversation `just_logged_encounter_id` with the person in `contact_memory`.
 Explain what this conversation means and how to continue, and refresh the long-term relationship view.
@@ -75,10 +75,12 @@ Explain what this conversation means and how to continue, and refresh the long-t
 """ + _SUMMARY_RULES + _SUGGESTION_RULES + """
 - connection_candidates (E1): other people in the student's network whom this conversation may matter to,
   found by code (matched_on says why). For EACH candidate, add one entry to candidate_decisions:
-    "suggest" -> also add a suggestion with with_person = that name (usually give_back or close_loop),
-                 based_on_fact_ids listing the candidate's fact ids it relies on;
-    "not_now" -> worth doing later, but their constraints say wait (still add the suggestion, timed after the wait);
+    "suggest" -> worth doing now;
+    "not_now" -> worth doing, but their constraints say wait;
     "not_relevant" -> the match is superficial.
+  For "suggest" and "not_now" you MUST fill that decision's `suggestion` (usually give_back or close_loop) with
+  with_person = that name and based_on_fact_ids listing the candidate's fact ids it relies on. For "not_now",
+  the timing_label says when (e.g. "After mid-January"). A decision without its suggestion is an error.
   A candidate's `constraints` (busy periods, preferences) decide WHEN and HOW: if one applies, the suggestion's
   timing_label must respect it and its based_on_fact_ids must include that constraint's id.
 - open_suggestions (E2): ideas already shown to the student for this relationship. Keep them unless this

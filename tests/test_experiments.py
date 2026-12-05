@@ -73,6 +73,26 @@ res = pipeline.check_candidates(cands, fake, "manual")
 ok(not res["passed"] and "Alex Chen" in res["missing_decisions"] and res["constraint_not_cited"],
    "check flags missing decision and uncited busy period")
 
+# ---- v2.1: the R1 failure (decision without suggestion) is now caught ----
+r1 = ConversationOutcome(summary="", keep_in_mind=[], no_action_needed=False, understanding="", ideas=[], gaps=[],
+                         ways_to_continue=[], question_updates=[], suggestions=[],
+                         candidate_decisions=[{"name": "Alex Chen", "decision": "not_now", "reason": "busy"}])
+res = pipeline.check_candidates(cands, r1, "manual", pipeline.merge_candidate_suggestions(r1))
+ok(not res["passed"] and res["decision_without_suggestion"] == ["Alex Chen"], "v2.1: R1-style output now fails the check")
+
+# a decision that carries its suggestion is moved into the list, pinned to that person
+busy = [k["id"] for k in a["constraints"]]
+r1b = ConversationOutcome(summary="", keep_in_mind=[], no_action_needed=False, understanding="", ideas=[], gaps=[],
+                          ways_to_continue=[], question_updates=[], suggestions=[],
+                          candidate_decisions=[{"name": "Alex Chen", "decision": "not_now", "reason": "busy",
+                                                "suggestion": {"kind": "give_back", "with_person": "Alex",
+                                                               "title": "Tell Alex about the reading group",
+                                                               "why": "x", "timing_label": "After mid-January",
+                                                               "based_on_fact_ids": busy}}])
+items = pipeline.merge_candidate_suggestions(r1b)
+ok(len(items) == 1 and items[0].with_person == "Alex Chen", "v2.1: decision's suggestion merged and pinned to Alex Chen")
+ok(pipeline.check_candidates(cands, r1b, "manual", items)["passed"], "v2.1: complete decision passes the check")
+
 # ---- regression: thin notes (T5-like) produce no candidates ----
 jordan = db.add_contact("Jordan Lee", how_met="Career fair")
 e5 = pipeline.apply_extraction(jordan, "2026-12-05", T5, pipeline.extract(jordan, "2026-12-05", T5)[0], "manual")

@@ -185,21 +185,38 @@ def connection_candidates(contact_id: int, encounter_id: int) -> list[dict]:
     return out
 
 
-def check_candidates(candidates: list[dict], out, run_id: str) -> dict:
+def merge_candidate_suggestions(out) -> list:
+    """E1 v2.1 (deterministic): a decision carries its own suggestion; code moves it into the suggestion list,
+    pinned to that person, unless the model already added one for them."""
+    items = list(out.suggestions)
+    have = {s.with_person.lower() for s in items}
+    for d in out.candidate_decisions:
+        if d.decision in ("suggest", "not_now") and d.suggestion and d.name.lower() not in have:
+            items.append(d.suggestion.model_copy(update={"with_person": d.name}))
+            have.add(d.name.lower())
+    return items
+
+
+def check_candidates(candidates: list[dict], out, run_id: str, suggestions=None) -> dict:
     """E1 (deterministic check after the model call): every candidate got a decision, and any suggestion to a
     candidate with a constraint cites that constraint. Logged to the run so failures are visible in the trace."""
+    suggestions = out.suggestions if suggestions is None else suggestions
     decided = {d.name.lower() for d in out.candidate_decisions}
     missing = [c["name"] for c in candidates if c["name"].lower() not in decided]
+    suggested_for = {sg.with_person.lower() for sg in suggestions}
+    # v2.1: a decision to act must reach the student as a suggestion (R1 passed the check without one)
+    no_action = [d.name for d in out.candidate_decisions
+                 if d.decision in ("suggest", "not_now") and d.name.lower() not in suggested_for]
     uncited = []
     for c in candidates:
         cids = {k["id"] for k in c["constraints"]}
-        for sg in out.suggestions:
+        for sg in suggestions:
             if sg.with_person.lower() == c["name"].lower() and cids and not cids & set(sg.based_on_fact_ids):
                 uncited.append({"person": c["name"], "suggestion": sg.title, "constraint_ids": sorted(cids)})
     result = {"candidates": [c["name"] for c in candidates],
               "decisions": [d.model_dump() for d in out.candidate_decisions],
-              "missing_decisions": missing, "constraint_not_cited": uncited,
-              "passed": not missing and not uncited}
+              "missing_decisions": missing, "decision_without_suggestion": no_action,
+              "constraint_not_cited": uncited, "passed": not missing and not no_action and not uncited}
     db.log_check(run_id, "check_candidates", result)
     return result
 
@@ -218,9 +235,10 @@ def conversation_outcome(contact_id: int, encounter_id: int, run_id: str):
                          [u.model_dump() for u in out.question_updates], out.no_action_needed)
         db.save_connection_state(contact_id, out.summary, out.keep_in_mind, rid, version)
         db.retire_suggestion_ids(contact_id, out.replaced_suggestion_ids, rid)
-        save_suggestions(contact_id, out.suggestions, rid, encounter_id)
+        items = merge_candidate_suggestions(out)
+        save_suggestions(contact_id, items, rid, encounter_id)
         if candidates:
-            check_candidates(candidates, out, rid)
+            check_candidates(candidates, out, rid, items)
     return out, rid, err
 
 

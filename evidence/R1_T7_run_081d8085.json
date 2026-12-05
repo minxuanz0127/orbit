@@ -1,0 +1,585 @@
+{
+  "case": "R1_T7",
+  "run_id": "081d8085",
+  "encounter": {
+    "id": 3,
+    "contact_id": 2,
+    "date": "2026-12-05",
+    "raw_text": "Coffee with Priya. She mentioned her team is starting a reading group on AI evaluation methods in early January, open to outside researchers. She liked my idea for the student panel and asked me to send a list of student groups by next week.",
+    "created_at": "2026-12-05T13:52:22",
+    "extracted_json": "{\"contact_updates\": {\"role\": \"Public policy manager\", \"org\": \"Lumen Labs\"}, \"career_tags\": [], \"topics\": [\"AI evaluation methods\", \"student panel student groups\"], \"open_threads\": [\"Reading group on AI evaluation methods starting in early January\"], \"new_facts\": [{\"type\": \"interest\", \"text\": \"Her team is starting a reading group on AI evaluation methods in early January, which is open to outside researchers\"}], \"superseded_fact_ids\": [], \"new_tasks\": [{\"owner\": \"me\", \"kind\": \"commitment\", \"text\": \"Send a list of student groups by next week\"}], \"completed_task_ids\": [], \"resources\": [], \"referrals\": [], \"evidence\": [], \"needs_clarification\": []}"
+  },
+  "model_calls": [
+    {
+      "id": 1,
+      "run_id": "081d8085",
+      "step": "extract",
+      "prompt_version": "v1.1",
+      "model": "gemini-3.5-flash-lite",
+      "input_context": {
+        "today": "2026-12-05",
+        "encounter_date": "2026-12-05",
+        "contact_memory": {
+          "contact": {
+            "id": 2,
+            "name": "Priya Nair",
+            "role": "Public policy manager",
+            "org": "Lumen Labs",
+            "career_tags": [
+              "AI policy",
+              "Tech industry"
+            ],
+            "how_met": "Alumni video call",
+            "relationship_status": "connected",
+            "introduced_by": null,
+            "introduction_context": null
+          },
+          "encounters": [
+            {
+              "id": 2,
+              "date": "2026-11-21",
+              "notes": "Video call with Priya Nair, public policy manager at Lumen Labs (tech company). She said company policy teams move way faster than think tanks — more meetings with engineers and legal, almost no publishing. Most of her colleagues have law or public policy degrees; she was pretty direct that econ alone without some technical literacy would be hard to get hired on her team. She suggested I practice by writing a 1-page memo on a current AI bill. She's organizing a student panel on AI policy careers in the spring and asked if I knew student groups who might want to co-host."
+            }
+          ],
+          "current_facts": [
+            {
+              "id": 5,
+              "type": "career",
+              "text": "Leads public policy work at a tech company; most colleagues have law or public policy degrees",
+              "from_date": "2026-11-21",
+              "source": "conversation",
+              "edited_by_student": false
+            },
+            {
+              "id": 6,
+              "type": "interest",
+              "text": "Organizing a student panel on AI policy careers in the spring; looking for student groups to co-host",
+              "from_date": "2026-11-21",
+              "source": "conversation",
+              "edited_by_student": false
+            }
+          ],
+          "no_longer_true": [],
+          "open_tasks": [
+            {
+              "id": 3,
+              "owner": "me",
+              "kind": "suggestion",
+              "text": "Write a 1-page memo on a current AI bill for practice"
+            }
+          ],
+          "finished_tasks": [],
+          "resources": [],
+          "people_they_recommended": [],
+          "open_suggestions": [
+            {
+              "id": 2,
+              "kind": "acted_on_advice",
+              "with_person": "Priya Nair",
+              "title": "Share your practice memo with Priya once it's written"
+            },
+            {
+              "id": 3,
+              "kind": "give_back",
+              "with_person": "Priya Nair",
+              "title": "Suggest student groups that could co-host Priya's panel"
+            }
+          ],
+          "saved_suggestions": [],
+          "done_or_dismissed_suggestions": []
+        },
+        "career_questions": [
+          {
+            "id": 1,
+            "text": "Getting into AI governance from economics"
+          },
+          {
+            "id": 2,
+            "text": "Think tank vs. tech company policy roles"
+          },
+          {
+            "id": 3,
+            "text": "Skills to build in the next 6 months"
+          }
+        ],
+        "other_known_contacts": [
+          {
+            "id": 1,
+            "name": "Alex Chen",
+            "role": "AI governance researcher",
+            "org": "Center for Responsible Compute"
+          }
+        ],
+        "notes": "Coffee with Priya. She mentioned her team is starting a reading group on AI evaluation methods in early January, open to outside researchers. She liked my idea for the student panel and asked me to send a list of student groups by next week."
+      },
+      "prompt": "[SYSTEM]\nYou are Orbit, an assistant that helps university students and recent graduates turn coffee chats into lasting professional relationships. You work only from the information you are given. Never invent facts about people, organisations, events or resources. If something is not in the input, it is unknown.\n\n[USER]\nThe student wrote notes (and possibly answers to follow-up questions) after a conversation with the person\nin `contact_memory`. Extract structured updates from `notes`.\n- \"me\" means the student; \"them\" means the person.\n- contact_updates: role or organisation only if the notes state them.\n- career_tags: 1-3 short career fields this person works in (e.g. \"AI policy\", \"AI evaluation\").\n- topics: what the conversation covered, a few words each.\n- new_facts: new information about the person (career, preferences, boundaries such as busy periods,\n  interests, what they are working on, personal details they shared). If the student is only guessing\n  or giving an impression, use type \"user_assumption\".\n- superseded_fact_ids: ids from contact_memory.current_facts that the new information replaces.\n- new_tasks: commitments (someone explicitly promised to do something) vs suggestions (optional ideas).\n- completed_task_ids: ids from contact_memory.open_tasks that the notes say are done.\n- resources: courses, papers, events, organisations or tools that were recommended or mentioned.\n- referrals: people the person suggested the student talk to, with who they are and how the referral happened.\n- open_threads: unfinished discussions or questions worth picking up next time.\n- evidence: what the conversation says about any of `career_questions` (short topics the student is exploring; use their ids).\n- needs_clarification: anything ambiguous or uncertain the student should check.\nOnly include what the notes support. Use empty lists when nothing applies.\n\n## Output format\nReturn ONLY a JSON object that matches this JSON Schema:\n{\"$defs\": {\"ContactUpdates\": {\"properties\": {\"role\": {\"anyOf\": [{\"type\": \"string\"}, {\"type\": \"null\"}], \"default\": null, \"title\": \"Role\"}, \"org\": {\"anyOf\": [{\"type\": \"string\"}, {\"type\": \"null\"}], \"default\": null, \"title\": \"Org\"}}, \"title\": \"ContactUpdates\", \"type\": \"object\"}, \"EvidenceItem\": {\"properties\": {\"question_id\": {\"title\": \"Question Id\", \"type\": \"integer\"}, \"claim\": {\"title\": \"Claim\", \"type\": \"string\"}, \"stance\": {\"enum\": [\"supports\", \"challenges\", \"nuance\"], \"title\": \"Stance\", \"type\": \"string\"}}, \"required\": [\"question_id\", \"claim\", \"stance\"], \"title\": \"EvidenceItem\", \"type\": \"object\"}, \"NewFact\": {\"properties\": {\"type\": {\"enum\": [\"career\", \"preference\", \"boundary\", \"interest\", \"personal\", \"user_assumption\", \"other\"], \"title\": \"Type\", \"type\": \"string\"}, \"text\": {\"title\": \"Text\", \"type\": \"string\"}}, \"required\": [\"type\", \"text\"], \"title\": \"NewFact\", \"type\": \"object\"}, \"NewTask\": {\"properties\": {\"owner\": {\"description\": \"'me' = the student using Orbit; 'them' = the contact\", \"enum\": [\"me\", \"them\"], \"title\": \"Owner\", \"type\": \"string\"}, \"kind\": {\"enum\": [\"commitment\", \"suggestion\"], \"title\": \"Kind\", \"type\": \"string\"}, \"text\": {\"title\": \"Text\", \"type\": \"string\"}}, \"required\": [\"owner\", \"kind\", \"text\"], \"title\": \"NewTask\", \"type\": \"object\"}, \"Referral\": {\"properties\": {\"name\": {\"title\": \"Name\", \"type\": \"string\"}, \"context\": {\"description\": \"who they are and how the referral happened\", \"title\": \"Context\", \"type\": \"string\"}}, \"required\": [\"name\", \"context\"], \"title\": \"Referral\", \"type\": \"object\"}, \"Resource\": {\"properties\": {\"title\": {\"title\": \"Title\", \"type\": \"string\"}, \"note\": {\"default\": \"\", \"title\": \"Note\", \"type\": \"string\"}}, \"required\": [\"title\"], \"title\": \"Resource\", \"type\": \"object\"}}, \"properties\": {\"contact_updates\": {\"$ref\": \"#/$defs/ContactUpdates\"}, \"career_tags\": {\"description\": \"1-3 short career fields for this person, e.g. 'AI policy'\", \"items\": {\"type\": \"string\"}, \"title\": \"Career Tags\", \"type\": \"array\"}, \"topics\": {\"description\": \"what the conversation was about, a few words each\", \"items\": {\"type\": \"string\"}, \"title\": \"Topics\", \"type\": \"array\"}, \"open_threads\": {\"description\": \"unfinished discussions or questions to pick up next time\", \"items\": {\"type\": \"string\"}, \"title\": \"Open Threads\", \"type\": \"array\"}, \"new_facts\": {\"items\": {\"$ref\": \"#/$defs/NewFact\"}, \"title\": \"New Facts\", \"type\": \"array\"}, \"superseded_fact_ids\": {\"description\": \"ids of existing facts that the new information replaces\", \"items\": {\"type\": \"integer\"}, \"title\": \"Superseded Fact Ids\", \"type\": \"array\"}, \"new_tasks\": {\"items\": {\"$ref\": \"#/$defs/NewTask\"}, \"title\": \"New Tasks\", \"type\": \"array\"}, \"completed_task_ids\": {\"description\": \"ids of existing open tasks the recap says are done\", \"items\": {\"type\": \"integer\"}, \"title\": \"Completed Task Ids\", \"type\": \"array\"}, \"resources\": {\"items\": {\"$ref\": \"#/$defs/Resource\"}, \"title\": \"Resources\", \"type\": \"array\"}, \"referrals\": {\"items\": {\"$ref\": \"#/$defs/Referral\"}, \"title\": \"Referrals\", \"type\": \"array\"}, \"evidence\": {\"items\": {\"$ref\": \"#/$defs/EvidenceItem\"}, \"title\": \"Evidence\", \"type\": \"array\"}, \"needs_clarification\": {\"description\": \"anything ambiguous the user should clarify\", \"items\": {\"type\": \"string\"}, \"title\": \"Needs Clarification\", \"type\": \"array\"}}, \"required\": [\"contact_updates\", \"new_facts\", \"superseded_fact_ids\", \"new_tasks\", \"completed_task_ids\", \"resources\", \"referrals\", \"evidence\", \"needs_clarification\"], \"title\": \"Extraction\", \"type\": \"object\"}\n\n## Input\n{\n  \"today\": \"2026-12-05\",\n  \"encounter_date\": \"2026-12-05\",\n  \"contact_memory\": {\n    \"contact\": {\n      \"id\": 2,\n      \"name\": \"Priya Nair\",\n      \"role\": \"Public policy manager\",\n      \"org\": \"Lumen Labs\",\n      \"career_tags\": [\n        \"AI policy\",\n        \"Tech industry\"\n      ],\n      \"how_met\": \"Alumni video call\",\n      \"relationship_status\": \"connected\",\n      \"introduced_by\": null,\n      \"introduction_context\": null\n    },\n    \"encounters\": [\n      {\n        \"id\": 2,\n        \"date\": \"2026-11-21\",\n        \"notes\": \"Video call with Priya Nair, public policy manager at Lumen Labs (tech company). She said company policy teams move way faster than think tanks — more meetings with engineers and legal, almost no publishing. Most of her colleagues have law or public policy degrees; she was pretty direct that econ alone without some technical literacy would be hard to get hired on her team. She suggested I practice by writing a 1-page memo on a current AI bill. She's organizing a student panel on AI policy careers in the spring and asked if I knew student groups who might want to co-host.\"\n      }\n    ],\n    \"current_facts\": [\n      {\n        \"id\": 5,\n        \"type\": \"career\",\n        \"text\": \"Leads public policy work at a tech company; most colleagues have law or public policy degrees\",\n        \"from_date\": \"2026-11-21\",\n        \"source\": \"conversation\",\n        \"edited_by_student\": false\n      },\n      {\n        \"id\": 6,\n        \"type\": \"interest\",\n        \"text\": \"Organizing a student panel on AI policy careers in the spring; looking for student groups to co-host\",\n        \"from_date\": \"2026-11-21\",\n        \"source\": \"conversation\",\n        \"edited_by_student\": false\n      }\n    ],\n    \"no_longer_true\": [],\n    \"open_tasks\": [\n      {\n        \"id\": 3,\n        \"owner\": \"me\",\n        \"kind\": \"suggestion\",\n        \"text\": \"Write a 1-page memo on a current AI bill for practice\"\n      }\n    ],\n    \"finished_tasks\": [],\n    \"resources\": [],\n    \"people_they_recommended\": [],\n    \"open_suggestions\": [\n      {\n        \"id\": 2,\n        \"kind\": \"acted_on_advice\",\n        \"with_person\": \"Priya Nair\",\n        \"title\": \"Share your practice memo with Priya once it's written\"\n      },\n      {\n        \"id\": 3,\n        \"kind\": \"give_back\",\n        \"with_person\": \"Priya Nair\",\n        \"title\": \"Suggest student groups that could co-host Priya's panel\"\n      }\n    ],\n    \"saved_suggestions\": [],\n    \"done_or_dismissed_suggestions\": []\n  },\n  \"career_questions\": [\n    {\n      \"id\": 1,\n      \"text\": \"Getting into AI governance from economics\"\n    },\n    {\n      \"id\": 2,\n      \"text\": \"Think tank vs. tech company policy roles\"\n    },\n    {\n      \"id\": 3,\n      \"text\": \"Skills to build in the next 6 months\"\n    }\n  ],\n  \"other_known_contacts\": [\n    {\n      \"id\": 1,\n      \"name\": \"Alex Chen\",\n      \"role\": \"AI governance researcher\",\n      \"org\": \"Center for Responsible Compute\"\n    }\n  ],\n  \"notes\": \"Coffee with Priya. She mentioned her team is starting a reading group on AI evaluation methods in early January, open to outside researchers. She liked my idea for the student panel and asked me to send a list of student groups by next week.\"\n}",
+      "raw_output": "{\n  \"contact_updates\": {\n    \"role\": null,\n    \"org\": null\n  },\n  \"career_tags\": [],\n  \"topics\": [\n    \"AI evaluation methods\",\n    \"student panel student groups\"\n  ],\n  \"open_threads\": [\n    \"Reading group on AI evaluation methods starting in early January\"\n  ],\n  \"new_facts\": [\n    {\n      \"type\": \"interest\",\n      \"text\": \"Her team is starting a reading group on AI evaluation methods in early January, which is open to outside researchers\"\n    }\n  ],\n  \"superseded_fact_ids\": [],\n  \"new_tasks\": [\n    {\n      \"owner\": \"me\",\n      \"kind\": \"commitment\",\n      \"text\": \"Send a list of student groups by next week\"\n    }\n  ],\n  \"completed_task_ids\": [],\n  \"resources\": [],\n  \"referrals\": [],\n  \"evidence\": [],\n  \"needs_clarification\": []\n}",
+      "parsed_output": {
+        "contact_updates": {
+          "role": null,
+          "org": null
+        },
+        "career_tags": [],
+        "topics": [
+          "AI evaluation methods",
+          "student panel student groups"
+        ],
+        "open_threads": [
+          "Reading group on AI evaluation methods starting in early January"
+        ],
+        "new_facts": [
+          {
+            "type": "interest",
+            "text": "Her team is starting a reading group on AI evaluation methods in early January, which is open to outside researchers"
+          }
+        ],
+        "superseded_fact_ids": [],
+        "new_tasks": [
+          {
+            "owner": "me",
+            "kind": "commitment",
+            "text": "Send a list of student groups by next week"
+          }
+        ],
+        "completed_task_ids": [],
+        "resources": [],
+        "referrals": [],
+        "evidence": [],
+        "needs_clarification": []
+      },
+      "validation_errors": null,
+      "latency_ms": 1895,
+      "created_at": "2026-12-05T13:52:02"
+    },
+    {
+      "id": 2,
+      "run_id": "081d8085",
+      "step": "conversation_outcome",
+      "prompt_version": "v2.0 (E1+E2)",
+      "model": "gemini-3.5-flash-lite",
+      "input_context": {
+        "today": "2026-12-05",
+        "just_logged_encounter_id": 3,
+        "connection_candidates": [
+          {
+            "name": "Alex Chen",
+            "role": "AI governance researcher",
+            "org": "Center for Responsible Compute",
+            "matched_on": [
+              "career tag 'AI evaluation' appears in the notes"
+            ],
+            "constraints": [
+              {
+                "id": 1,
+                "text": "Very busy until mid-January (grant deadline); prefers short emails"
+              }
+            ],
+            "facts": [
+              {
+                "id": 2,
+                "type": "career",
+                "text": "Moved from an economics PhD program into AI governance research after 2 years"
+              },
+              {
+                "id": 3,
+                "type": "interest",
+                "text": "Works on AI evaluation methods"
+              },
+              {
+                "id": 4,
+                "type": "career",
+                "text": "Considering a move to a government role next year"
+              }
+            ]
+          }
+        ],
+        "contact_memory": {
+          "contact": {
+            "id": 2,
+            "name": "Priya Nair",
+            "role": "Public policy manager",
+            "org": "Lumen Labs",
+            "career_tags": [
+              "AI policy",
+              "Tech industry"
+            ],
+            "how_met": "Alumni video call",
+            "relationship_status": "connected",
+            "introduced_by": null,
+            "introduction_context": null
+          },
+          "encounters": [
+            {
+              "id": 2,
+              "date": "2026-11-21",
+              "notes": "Video call with Priya Nair, public policy manager at Lumen Labs (tech company). She said company policy teams move way faster than think tanks — more meetings with engineers and legal, almost no publishing. Most of her colleagues have law or public policy degrees; she was pretty direct that econ alone without some technical literacy would be hard to get hired on her team. She suggested I practice by writing a 1-page memo on a current AI bill. She's organizing a student panel on AI policy careers in the spring and asked if I knew student groups who might want to co-host."
+            },
+            {
+              "id": 3,
+              "date": "2026-12-05",
+              "notes": "Coffee with Priya. She mentioned her team is starting a reading group on AI evaluation methods in early January, open to outside researchers. She liked my idea for the student panel and asked me to send a list of student groups by next week."
+            }
+          ],
+          "current_facts": [
+            {
+              "id": 5,
+              "type": "career",
+              "text": "Leads public policy work at a tech company; most colleagues have law or public policy degrees",
+              "from_date": "2026-11-21",
+              "source": "conversation",
+              "edited_by_student": false
+            },
+            {
+              "id": 6,
+              "type": "interest",
+              "text": "Organizing a student panel on AI policy careers in the spring; looking for student groups to co-host",
+              "from_date": "2026-11-21",
+              "source": "conversation",
+              "edited_by_student": false
+            },
+            {
+              "id": 7,
+              "type": "interest",
+              "text": "Her team is starting a reading group on AI evaluation methods in early January, which is open to outside researchers",
+              "from_date": "2026-12-05",
+              "source": "conversation",
+              "edited_by_student": false
+            },
+            {
+              "id": 8,
+              "type": "open_thread",
+              "text": "Reading group on AI evaluation methods starting in early January",
+              "from_date": "2026-12-05",
+              "source": "conversation",
+              "edited_by_student": false
+            }
+          ],
+          "no_longer_true": [],
+          "open_tasks": [
+            {
+              "id": 3,
+              "owner": "me",
+              "kind": "suggestion",
+              "text": "Write a 1-page memo on a current AI bill for practice"
+            },
+            {
+              "id": 4,
+              "owner": "me",
+              "kind": "commitment",
+              "text": "Send a list of student groups by next week"
+            }
+          ],
+          "finished_tasks": [],
+          "resources": [],
+          "people_they_recommended": [],
+          "open_suggestions": [
+            {
+              "id": 2,
+              "kind": "acted_on_advice",
+              "with_person": "Priya Nair",
+              "title": "Share your practice memo with Priya once it's written"
+            },
+            {
+              "id": 3,
+              "kind": "give_back",
+              "with_person": "Priya Nair",
+              "title": "Suggest student groups that could co-host Priya's panel"
+            }
+          ],
+          "saved_suggestions": [],
+          "done_or_dismissed_suggestions": []
+        },
+        "other_contacts": [
+          {
+            "name": "Alex Chen",
+            "role": "AI governance researcher",
+            "org": "Center for Responsible Compute",
+            "career_tags": [
+              "AI policy",
+              "AI evaluation"
+            ],
+            "relationship_status": "connected",
+            "current_facts": [
+              {
+                "type": "boundary",
+                "text": "Very busy until mid-January (grant deadline); prefers short emails"
+              },
+              {
+                "type": "career",
+                "text": "Moved from an economics PhD program into AI governance research after 2 years"
+              },
+              {
+                "type": "interest",
+                "text": "Works on AI evaluation methods"
+              },
+              {
+                "type": "career",
+                "text": "Considering a move to a government role next year"
+              }
+            ]
+          }
+        ],
+        "career_questions": [
+          {
+            "id": 1,
+            "text": "Getting into AI governance from economics"
+          },
+          {
+            "id": 2,
+            "text": "Think tank vs. tech company policy roles"
+          },
+          {
+            "id": 3,
+            "text": "Skills to build in the next 6 months"
+          }
+        ]
+      },
+      "prompt": "[SYSTEM]\nYou are Orbit, an assistant that helps university students and recent graduates turn coffee chats into lasting professional relationships. You work only from the information you are given. Never invent facts about people, organisations, events or resources. If something is not in the input, it is unknown.\n\n[USER]\nThe student just logged the conversation `just_logged_encounter_id` with the person in `contact_memory`.\nExplain what this conversation means and how to continue, and refresh the long-term relationship view.\n- understanding: a detailed summary of this conversation for the student. Start with a short paragraph\n  (3-5 sentences): who this person is to the student, what you talked about, and what was most useful.\n  Then 3-5 markdown bullet points with the key takeaways. Where the conversation speaks to one of\n  `career_questions` (the student's topics), weave that into the takeaways in plain words — say what it adds\n  or where it disagrees with earlier views — but do not list the topics one by one.\n- ideas, gaps and ways_to_continue are about LEARNING, not doing. Never restate the person's advice, a promise,\n  or anything in suggestions — those are shown separately.\n  ideas: career directions or questions from this conversation worth thinking about.\n  gaps: what the student still doesn't know that this person or their network could help with.\n  ways_to_continue: natural topics or angles for a next conversation with this person.\n- question_updates: for each of `career_questions` this conversation helped with, one short note.\n\n- summary: where the relationship stands now, in 3-5 sentences: who they are to the student, what has happened\n  across conversations, and what is worth knowing. Prefer the most recent information; when something changed,\n  say what it is now. Do NOT mention whether tasks or promises are done or outstanding — those are shown live\n  elsewhere and would go out of date.\n- keep_in_mind: preferences, boundaries and context that should shape how and when the student reaches out.\n- Facts with source \"user_added\" or \"impression\", or edited_by_student = true, come from the student and\n  override anything that contradicts them.\n\n- suggestions: optional ACTIONS that grow the relationship (contacting someone, sharing something, reporting back).\n  They are NOT obligations. Do not restate promises or the person's own advice — every open_task is already shown\n  to the student. Kinds:\n    thank_you (soon after a conversation; mention something specific they said),\n    acted_on_advice (report back what the student did with their advice),\n    close_loop (if someone introduced the student to this person, thank the introducer),\n    give_back (something the student could share or offer — to this person or to someone in `other_contacts`\n      — that matches what that person cares about),\n    reconnect (a natural reason to get back in touch later).\n  Every suggestion needs a specific reason grounded in memory, and based_on_fact_ids listing the facts it relies on.\n  Respect keep_in_mind: if someone is busy, the timing must wait. Most suggestions should have no deadline.\n  Do not repeat anything in saved_suggestions or done_or_dismissed_suggestions unless there is genuinely new\n  context. Write a draft only for thank_you and close_loop (2-3 sentences, in the student's voice).\n  Rank with priority (1 = most worthwhile).\n- no_action_needed: true if nothing is genuinely useful right now. Suggesting nothing is fine.\n\n- connection_candidates (E1): other people in the student's network whom this conversation may matter to,\n  found by code (matched_on says why). For EACH candidate, add one entry to candidate_decisions:\n    \"suggest\" -> also add a suggestion with with_person = that name (usually give_back or close_loop),\n                 based_on_fact_ids listing the candidate's fact ids it relies on;\n    \"not_now\" -> worth doing later, but their constraints say wait (still add the suggestion, timed after the wait);\n    \"not_relevant\" -> the match is superficial.\n  A candidate's `constraints` (busy periods, preferences) decide WHEN and HOW: if one applies, the suggestion's\n  timing_label must respect it and its based_on_fact_ids must include that constraint's id.\n- open_suggestions (E2): ideas already shown to the student for this relationship. Keep them unless this\n  conversation makes one outdated. List outdated ids in replaced_suggestion_ids (it was done, it became a promise,\n  or a new suggestion replaces it). Do not repeat an open suggestion that is still valid. Listing nothing is fine.\n\n`today` is the current date. Everything you write is a clearly labelled AI suggestion; never present it as verified external research.\n\n## Output format\nReturn ONLY a JSON object that matches this JSON Schema:\n{\"$defs\": {\"CandidateDecision\": {\"description\": \"E1: one decision per person in `connection_candidates`.\", \"properties\": {\"name\": {\"title\": \"Name\", \"type\": \"string\"}, \"decision\": {\"enum\": [\"suggest\", \"not_now\", \"not_relevant\"], \"title\": \"Decision\", \"type\": \"string\"}, \"reason\": {\"description\": \"one sentence; cite the fact that drove the decision\", \"title\": \"Reason\", \"type\": \"string\"}}, \"required\": [\"name\", \"decision\", \"reason\"], \"title\": \"CandidateDecision\", \"type\": \"object\"}, \"QuestionUpdate\": {\"properties\": {\"question_id\": {\"title\": \"Question Id\", \"type\": \"integer\"}, \"note\": {\"title\": \"Note\", \"type\": \"string\"}}, \"required\": [\"question_id\", \"note\"], \"title\": \"QuestionUpdate\", \"type\": \"object\"}, \"Suggestion\": {\"description\": \"An AI-suggested next step. Never an obligation; the student can save, dismiss or complete it.\", \"properties\": {\"kind\": {\"enum\": [\"thank_you\", \"acted_on_advice\", \"close_loop\", \"give_back\", \"reconnect\", \"other\"], \"title\": \"Kind\", \"type\": \"string\"}, \"with_person\": {\"description\": \"name of the person this step is with (may be someone other than the contact)\", \"title\": \"With Person\", \"type\": \"string\"}, \"title\": {\"description\": \"short action, verb first\", \"title\": \"Title\", \"type\": \"string\"}, \"why\": {\"description\": \"the specific reason, grounded in memory\", \"title\": \"Why\", \"type\": \"string\"}, \"priority\": {\"default\": 2, \"description\": \"1 = most worthwhile, 3 = nice to have\", \"title\": \"Priority\", \"type\": \"integer\"}, \"timing_label\": {\"default\": \"\", \"description\": \"gentle timing, e.g. 'In the next day or two', 'After mid-January', 'Whenever it fits'\", \"title\": \"Timing Label\", \"type\": \"string\"}, \"due_in_days\": {\"anyOf\": [{\"type\": \"integer\"}, {\"type\": \"null\"}], \"default\": null, \"description\": \"only if there is a natural window; usually null\", \"title\": \"Due In Days\"}, \"draft\": {\"anyOf\": [{\"type\": \"string\"}, {\"type\": \"null\"}], \"default\": null, \"description\": \"short message draft — only for thank_you and close_loop\", \"title\": \"Draft\"}, \"based_on_fact_ids\": {\"description\": \"ids of current_facts this suggestion relies on\", \"items\": {\"type\": \"integer\"}, \"title\": \"Based On Fact Ids\", \"type\": \"array\"}}, \"required\": [\"kind\", \"with_person\", \"title\", \"why\"], \"title\": \"Suggestion\", \"type\": \"object\"}}, \"properties\": {\"summary\": {\"description\": \"where the relationship stands, 3-5 sentences; do not mention task or promise status\", \"title\": \"Summary\", \"type\": \"string\"}, \"keep_in_mind\": {\"description\": \"preferences, boundaries and context that should shape how and when to reach out\", \"items\": {\"type\": \"string\"}, \"title\": \"Keep In Mind\", \"type\": \"array\"}, \"suggestions\": {\"items\": {\"$ref\": \"#/$defs/Suggestion\"}, \"title\": \"Suggestions\", \"type\": \"array\"}, \"no_action_needed\": {\"title\": \"No Action Needed\", \"type\": \"boolean\"}, \"candidate_decisions\": {\"description\": \"E1: exactly one entry per person in connection_candidates\", \"items\": {\"$ref\": \"#/$defs/CandidateDecision\"}, \"title\": \"Candidate Decisions\", \"type\": \"array\"}, \"replaced_suggestion_ids\": {\"description\": \"E2: ids from open_suggestions that are now outdated (done, became a promise, or replaced by a new suggestion)\", \"items\": {\"type\": \"integer\"}, \"title\": \"Replaced Suggestion Ids\", \"type\": \"array\"}, \"understanding\": {\"description\": \"short paragraph, then 3-5 markdown bullets of key takeaways, incl. what it adds to the student's topics\", \"title\": \"Understanding\", \"type\": \"string\"}, \"ideas\": {\"description\": \"career ideas or threads from this conversation worth exploring\", \"items\": {\"type\": \"string\"}, \"title\": \"Ideas\", \"type\": \"array\"}, \"gaps\": {\"description\": \"what the student still doesn't know that this person or their network could help with\", \"items\": {\"type\": \"string\"}, \"title\": \"Gaps\", \"type\": \"array\"}, \"ways_to_continue\": {\"description\": \"natural topics or angles for the next conversation\", \"items\": {\"type\": \"string\"}, \"title\": \"Ways To Continue\", \"type\": \"array\"}, \"question_updates\": {\"items\": {\"$ref\": \"#/$defs/QuestionUpdate\"}, \"title\": \"Question Updates\", \"type\": \"array\"}}, \"required\": [\"summary\", \"keep_in_mind\", \"suggestions\", \"no_action_needed\", \"understanding\", \"ideas\", \"gaps\", \"ways_to_continue\", \"question_updates\"], \"title\": \"ConversationOutcome\", \"type\": \"object\"}\n\n## Input\n{\n  \"today\": \"2026-12-05\",\n  \"just_logged_encounter_id\": 3,\n  \"connection_candidates\": [\n    {\n      \"name\": \"Alex Chen\",\n      \"role\": \"AI governance researcher\",\n      \"org\": \"Center for Responsible Compute\",\n      \"matched_on\": [\n        \"career tag 'AI evaluation' appears in the notes\"\n      ],\n      \"constraints\": [\n        {\n          \"id\": 1,\n          \"text\": \"Very busy until mid-January (grant deadline); prefers short emails\"\n        }\n      ],\n      \"facts\": [\n        {\n          \"id\": 2,\n          \"type\": \"career\",\n          \"text\": \"Moved from an economics PhD program into AI governance research after 2 years\"\n        },\n        {\n          \"id\": 3,\n          \"type\": \"interest\",\n          \"text\": \"Works on AI evaluation methods\"\n        },\n        {\n          \"id\": 4,\n          \"type\": \"career\",\n          \"text\": \"Considering a move to a government role next year\"\n        }\n      ]\n    }\n  ],\n  \"contact_memory\": {\n    \"contact\": {\n      \"id\": 2,\n      \"name\": \"Priya Nair\",\n      \"role\": \"Public policy manager\",\n      \"org\": \"Lumen Labs\",\n      \"career_tags\": [\n        \"AI policy\",\n        \"Tech industry\"\n      ],\n      \"how_met\": \"Alumni video call\",\n      \"relationship_status\": \"connected\",\n      \"introduced_by\": null,\n      \"introduction_context\": null\n    },\n    \"encounters\": [\n      {\n        \"id\": 2,\n        \"date\": \"2026-11-21\",\n        \"notes\": \"Video call with Priya Nair, public policy manager at Lumen Labs (tech company). She said company policy teams move way faster than think tanks — more meetings with engineers and legal, almost no publishing. Most of her colleagues have law or public policy degrees; she was pretty direct that econ alone without some technical literacy would be hard to get hired on her team. She suggested I practice by writing a 1-page memo on a current AI bill. She's organizing a student panel on AI policy careers in the spring and asked if I knew student groups who might want to co-host.\"\n      },\n      {\n        \"id\": 3,\n        \"date\": \"2026-12-05\",\n        \"notes\": \"Coffee with Priya. She mentioned her team is starting a reading group on AI evaluation methods in early January, open to outside researchers. She liked my idea for the student panel and asked me to send a list of student groups by next week.\"\n      }\n    ],\n    \"current_facts\": [\n      {\n        \"id\": 5,\n        \"type\": \"career\",\n        \"text\": \"Leads public policy work at a tech company; most colleagues have law or public policy degrees\",\n        \"from_date\": \"2026-11-21\",\n        \"source\": \"conversation\",\n        \"edited_by_student\": false\n      },\n      {\n        \"id\": 6,\n        \"type\": \"interest\",\n        \"text\": \"Organizing a student panel on AI policy careers in the spring; looking for student groups to co-host\",\n        \"from_date\": \"2026-11-21\",\n        \"source\": \"conversation\",\n        \"edited_by_student\": false\n      },\n      {\n        \"id\": 7,\n        \"type\": \"interest\",\n        \"text\": \"Her team is starting a reading group on AI evaluation methods in early January, which is open to outside researchers\",\n        \"from_date\": \"2026-12-05\",\n        \"source\": \"conversation\",\n        \"edited_by_student\": false\n      },\n      {\n        \"id\": 8,\n        \"type\": \"open_thread\",\n        \"text\": \"Reading group on AI evaluation methods starting in early January\",\n        \"from_date\": \"2026-12-05\",\n        \"source\": \"conversation\",\n        \"edited_by_student\": false\n      }\n    ],\n    \"no_longer_true\": [],\n    \"open_tasks\": [\n      {\n        \"id\": 3,\n        \"owner\": \"me\",\n        \"kind\": \"suggestion\",\n        \"text\": \"Write a 1-page memo on a current AI bill for practice\"\n      },\n      {\n        \"id\": 4,\n        \"owner\": \"me\",\n        \"kind\": \"commitment\",\n        \"text\": \"Send a list of student groups by next week\"\n      }\n    ],\n    \"finished_tasks\": [],\n    \"resources\": [],\n    \"people_they_recommended\": [],\n    \"open_suggestions\": [\n      {\n        \"id\": 2,\n        \"kind\": \"acted_on_advice\",\n        \"with_person\": \"Priya Nair\",\n        \"title\": \"Share your practice memo with Priya once it's written\"\n      },\n      {\n        \"id\": 3,\n        \"kind\": \"give_back\",\n        \"with_person\": \"Priya Nair\",\n        \"title\": \"Suggest student groups that could co-host Priya's panel\"\n      }\n    ],\n    \"saved_suggestions\": [],\n    \"done_or_dismissed_suggestions\": []\n  },\n  \"other_contacts\": [\n    {\n      \"name\": \"Alex Chen\",\n      \"role\": \"AI governance researcher\",\n      \"org\": \"Center for Responsible Compute\",\n      \"career_tags\": [\n        \"AI policy\",\n        \"AI evaluation\"\n      ],\n      \"relationship_status\": \"connected\",\n      \"current_facts\": [\n        {\n          \"type\": \"boundary\",\n          \"text\": \"Very busy until mid-January (grant deadline); prefers short emails\"\n        },\n        {\n          \"type\": \"career\",\n          \"text\": \"Moved from an economics PhD program into AI governance research after 2 years\"\n        },\n        {\n          \"type\": \"interest\",\n          \"text\": \"Works on AI evaluation methods\"\n        },\n        {\n          \"type\": \"career\",\n          \"text\": \"Considering a move to a government role next year\"\n        }\n      ]\n    }\n  ],\n  \"career_questions\": [\n    {\n      \"id\": 1,\n      \"text\": \"Getting into AI governance from economics\"\n    },\n    {\n      \"id\": 2,\n      \"text\": \"Think tank vs. tech company policy roles\"\n    },\n    {\n      \"id\": 3,\n      \"text\": \"Skills to build in the next 6 months\"\n    }\n  ]\n}",
+      "raw_output": "{\n  \"summary\": \"Priya Nair is a public policy manager at Lumen Labs whom the student originally met through an alumni video call. Across their conversations, Priya has provided candid insight into industry policy work and invited the student to collaborate on a spring career panel. Their latest in-person coffee chat deepened the relationship further when Priya invited the student to join her team's upcoming reading group on AI evaluation methods.\",\n  \"keep_in_mind\": [],\n  \"suggestions\": [],\n  \"no_action_needed\": false,\n  \"candidate_decisions\": [\n    {\n      \"name\": \"Alex Chen\",\n      \"decision\": \"not_now\",\n      \"reason\": \"Alex works on AI evaluation methods, but is very busy until mid-January due to a grant deadline.\"\n    }\n  ],\n  \"replaced_suggestion_ids\": [],\n  \"understanding\": \"Priya Nair is a public policy manager at Lumen Labs who has been mentoring the student on tech policy careers and helping them connect with the broader ecosystem. In their recent coffee chat, you discussed her team's upcoming reading group and advanced your collaboration on her upcoming student panel. The conversation was particularly useful for bridging your technical interests with practical policy spaces.\\n\\n* Priya's team is launching a reading group on AI evaluation methods in early January that is open to outside researchers, offering a direct avenue to build technical depth.\\n* She responded positively to your student panel ideas, reinforcing your ongoing collaboration and trust.\\n* The chat builds directly on your understanding of tech company policy roles by introducing specific collaborative spaces where external researchers can engage with industry practitioners.\\n* It provides a natural intersection point between your background in economics, technical evaluation, and policy application.\",\n  \"ideas\": [\n    \"Exploring how AI evaluation methods intersect with corporate policy decisions\",\n    \"Participating in external researcher reading groups to bridge technical gaps\"\n  ],\n  \"gaps\": [\n    \"Specific technical benchmarks currently used by industry policy teams for AI evaluation\"\n  ],\n  \"ways_to_continue\": [\n    \"Asking about the structure and focus areas of the January reading group\",\n    \"Following up on the student groups list and discussing initial feedback for the panel\"\n  ],\n  \"question_updates\": [\n    {\n      \"question_id\": 3,\n      \"note\": \"Priya's reading group offers a concrete way to build technical skills in AI evaluation starting in January.\"\n    }\n  ]\n}",
+      "parsed_output": {
+        "summary": "Priya Nair is a public policy manager at Lumen Labs whom the student originally met through an alumni video call. Across their conversations, Priya has provided candid insight into industry policy work and invited the student to collaborate on a spring career panel. Their latest in-person coffee chat deepened the relationship further when Priya invited the student to join her team's upcoming reading group on AI evaluation methods.",
+        "keep_in_mind": [],
+        "suggestions": [],
+        "no_action_needed": false,
+        "candidate_decisions": [
+          {
+            "name": "Alex Chen",
+            "decision": "not_now",
+            "reason": "Alex works on AI evaluation methods, but is very busy until mid-January due to a grant deadline."
+          }
+        ],
+        "replaced_suggestion_ids": [],
+        "understanding": "Priya Nair is a public policy manager at Lumen Labs who has been mentoring the student on tech policy careers and helping them connect with the broader ecosystem. In their recent coffee chat, you discussed her team's upcoming reading group and advanced your collaboration on her upcoming student panel. The conversation was particularly useful for bridging your technical interests with practical policy spaces.\n\n* Priya's team is launching a reading group on AI evaluation methods in early January that is open to outside researchers, offering a direct avenue to build technical depth.\n* She responded positively to your student panel ideas, reinforcing your ongoing collaboration and trust.\n* The chat builds directly on your understanding of tech company policy roles by introducing specific collaborative spaces where external researchers can engage with industry practitioners.\n* It provides a natural intersection point between your background in economics, technical evaluation, and policy application.",
+        "ideas": [
+          "Exploring how AI evaluation methods intersect with corporate policy decisions",
+          "Participating in external researcher reading groups to bridge technical gaps"
+        ],
+        "gaps": [
+          "Specific technical benchmarks currently used by industry policy teams for AI evaluation"
+        ],
+        "ways_to_continue": [
+          "Asking about the structure and focus areas of the January reading group",
+          "Following up on the student groups list and discussing initial feedback for the panel"
+        ],
+        "question_updates": [
+          {
+            "question_id": 3,
+            "note": "Priya's reading group offers a concrete way to build technical skills in AI evaluation starting in January."
+          }
+        ]
+      },
+      "validation_errors": null,
+      "latency_ms": 2874,
+      "created_at": "2026-12-05T13:52:25"
+    }
+  ],
+  "memory_writes": [
+    {
+      "action": "update_profile",
+      "detail": {
+        "contact_id": 2,
+        "tags": "AI policy, Tech industry"
+      },
+      "created_at": "2026-12-05T13:52:22"
+    },
+    {
+      "action": "add_encounter",
+      "detail": {
+        "encounter_id": 3,
+        "contact_id": 2,
+        "date": "2026-12-05"
+      },
+      "created_at": "2026-12-05T13:52:22"
+    },
+    {
+      "action": "update_profile",
+      "detail": {
+        "contact_id": 2,
+        "role": "Public policy manager",
+        "org": "Lumen Labs"
+      },
+      "created_at": "2026-12-05T13:52:22"
+    },
+    {
+      "action": "add_fact",
+      "detail": {
+        "fact_id": 7,
+        "contact_id": 2,
+        "type": "interest",
+        "text": "Her team is starting a reading group on AI evaluation methods in early January, which is open to outside researchers",
+        "source": "conversation"
+      },
+      "created_at": "2026-12-05T13:52:22"
+    },
+    {
+      "action": "add_fact",
+      "detail": {
+        "fact_id": 8,
+        "contact_id": 2,
+        "type": "open_thread",
+        "text": "Reading group on AI evaluation methods starting in early January",
+        "source": "conversation"
+      },
+      "created_at": "2026-12-05T13:52:22"
+    },
+    {
+      "action": "add_task",
+      "detail": {
+        "task_id": 4,
+        "owner": "me",
+        "kind": "commitment",
+        "text": "Send a list of student groups by next week"
+      },
+      "created_at": "2026-12-05T13:52:22"
+    },
+    {
+      "action": "save_insights",
+      "detail": {
+        "encounter_id": 3
+      },
+      "created_at": "2026-12-05T13:52:25"
+    },
+    {
+      "action": "save_connection_state",
+      "detail": {
+        "contact_id": 2,
+        "based_on_version": 10
+      },
+      "created_at": "2026-12-05T13:52:25"
+    },
+    {
+      "action": "retire_suggestions",
+      "detail": {
+        "source_contact_id": 2,
+        "ids": [],
+        "count": 0
+      },
+      "created_at": "2026-12-05T13:52:25"
+    },
+    {
+      "action": "check_candidates",
+      "detail": {
+        "candidates": [
+          "Alex Chen"
+        ],
+        "decisions": [
+          {
+            "name": "Alex Chen",
+            "decision": "not_now",
+            "reason": "Alex works on AI evaluation methods, but is very busy until mid-January due to a grant deadline."
+          }
+        ],
+        "missing_decisions": [],
+        "constraint_not_cited": [],
+        "passed": true
+      },
+      "created_at": "2026-12-05T13:52:25"
+    }
+  ],
+  "state_after_save": {
+    "contact": {
+      "id": 2,
+      "name": "Priya Nair",
+      "role": "Public policy manager",
+      "org": "Lumen Labs",
+      "referred_by_contact_id": null,
+      "created_at": "2026-12-05T13:51:37",
+      "how_met": "Alumni video call",
+      "tags": "AI policy, Tech industry",
+      "status": "connected",
+      "status_updated_at": "2026-12-05T13:51:37",
+      "memory_version": 10
+    },
+    "facts": [
+      {
+        "id": 5,
+        "type": "career",
+        "text": "Leads public policy work at a tech company; most colleagues have law or public policy degrees",
+        "status": "current",
+        "source": "conversation"
+      },
+      {
+        "id": 6,
+        "type": "interest",
+        "text": "Organizing a student panel on AI policy careers in the spring; looking for student groups to co-host",
+        "status": "current",
+        "source": "conversation"
+      },
+      {
+        "id": 7,
+        "type": "interest",
+        "text": "Her team is starting a reading group on AI evaluation methods in early January, which is open to outside researchers",
+        "status": "current",
+        "source": "conversation"
+      },
+      {
+        "id": 8,
+        "type": "open_thread",
+        "text": "Reading group on AI evaluation methods starting in early January",
+        "status": "current",
+        "source": "conversation"
+      }
+    ],
+    "tasks": [
+      {
+        "id": 3,
+        "owner": "me",
+        "kind": "suggestion",
+        "text": "Write a 1-page memo on a current AI bill for practice",
+        "status": "open"
+      },
+      {
+        "id": 4,
+        "owner": "me",
+        "kind": "commitment",
+        "text": "Send a list of student groups by next week",
+        "status": "open"
+      }
+    ],
+    "suggestions": [
+      {
+        "id": 2,
+        "contact_id": 2,
+        "kind": "acted_on_advice",
+        "title": "Share your practice memo with Priya once it's written",
+        "status": "open",
+        "run_id": "seed"
+      },
+      {
+        "id": 3,
+        "contact_id": 2,
+        "kind": "give_back",
+        "title": "Suggest student groups that could co-host Priya's panel",
+        "status": "open",
+        "run_id": "seed"
+      }
+    ],
+    "referrals": [
+      {
+        "id": 1,
+        "referrer_contact_id": 1,
+        "encounter_id": 1,
+        "name": "Daniel Okafor",
+        "context": "Researcher who works on AI evaluations; Alex suggested talking to him",
+        "status": "suggested",
+        "contact_id": null,
+        "created_at": "2026-12-05T13:51:37",
+        "updated_at": "2026-12-05T13:51:37"
+      }
+    ],
+    "all_contacts": [
+      {
+        "id": 1,
+        "name": "Alex Chen",
+        "status": "connected",
+        "referred_by_contact_id": null
+      },
+      {
+        "id": 2,
+        "name": "Priya Nair",
+        "status": "connected",
+        "referred_by_contact_id": null
+      }
+    ]
+  }
+}

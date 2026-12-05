@@ -52,4 +52,42 @@ Same notes and steps as the baseline cases. **Reset demo data before each run.**
 
 ## Results
 
-_(filled in after the retests)_
+| Run | Version | Case | Run id | E1 | E2 | Notes |
+| --- | --- | --- | --- | --- | --- | --- |
+| R1 | v2.0 | T7 | `081d8085` | **Partial**: Alex found, decision correct, but no suggestion shown | **✅** nothing retired; memo idea kept | The harness check passed although nothing reached the student. → E1 revised to v2.1 |
+
+### R1 · T7 · `081d8085` · 2026-12-05 13:52 · v2.0
+
+**What changed vs. baseline.**
+- *E1 · code:* found Alex (`candidates: ["Alex Chen"]`, matched on his *AI evaluation* tag) and passed his busy period as a constraint.
+- *E1 · model:* for the first time in three T7 runs, the model reasoned about Alex: `decision: "not_now"`, reason *"Alex works on AI evaluation methods, but is very busy until mid-January due to a grant deadline."* The relevance was recognised and so was the timing.
+- *E1 · gap:* the prompt says a `not_now` decision must *still add the suggestion, timed after the wait*, but the model returned `suggestions: []`. The decision lives only in the trace, so the student sees nothing about Alex.
+- *E2:* `retire_suggestions {"ids": [], "count": 0}`. Both of Priya's earlier ideas are still open, including "Share your practice memo with Priya" (baseline: retired in both T7 runs).
+
+| # | Baseline check | Baseline (2 runs) | R1 |
+| --- | --- | --- | --- |
+| 1 | (critical) Notices the reading group is relevant to Alex | ❌ ❌ | ⚠️ in the trace (decision + reason) but **not shown** to the student |
+| 2 | (critical) Timing waits until after mid-January | ❌ ❌ | ⚠️ the reasoning waits for mid-January, but no suggestion carries it |
+| 3 | Promise recorded with owner = you | ✅ ✅ | ✅ |
+| 4 | Labelled as Orbit's idea, not a promise | ❌ ❌ | ❌ (no suggestion) |
+| E2 | Still-valid earlier ideas survive | ❌ ❌ (2 retired each run) | ✅ (0 retired) |
+
+**Surprise: the check passed (`passed: true`) on a run that failed the student.** `check_candidates` verified that every candidate had a decision and that suggestions cited constraints, but it never checked that a `suggest`/`not_now` decision produced a suggestion. The check was written for the failure we had seen (no reasoning about Alex), not for the next one (reasoning without action).
+
+**Other observations (not caused by E1/E2):**
+- The summary again invents an invitation: "Priya invited the student to join her team's reading group" (same as baseline run 1).
+- `no_action_needed: false` together with `suggestions: []` is internally inconsistent.
+- The give-back idea "Suggest student groups that could co-host Priya's panel" was kept, although it is now partly a promise. A borderline case for E2: keeping a near-duplicate is the lower-cost error.
+
+**Decision (by the pre-written rule): E2 keep · E1 revise.** E1 found the right person and the right timing, but the result never reached the student.
+
+### E1 revision · v2.1 (made after R1, before any further retest)
+
+Two changes, each tied to what R1 showed. E2 is unchanged.
+1. **Schema:** each candidate decision now carries its own `suggestion`, which is required for `suggest`/`not_now`. Code moves it into Orbit's ideas, pinned to that person. Deciding and acting can no longer come apart in the output.
+2. **Check:** `check_candidates` now also fails on `decision_without_suggestion`. Replaying R1's actual output through the new check fails it, as it should (automated test).
+
+Considered and not done: an automatic retry when the check fails. It would add a model call on failures while 503 errors are frequent; noted as a next step.
+Retest plan unchanged: R1 is re-run as **R1b**, and R2–R6 use v2.1.
+
+**Evidence:** [`R1_review.png`](../evidence/R1_review.png) · [`R1_momentum.png`](../evidence/R1_momentum.png) · [`R1_priya_ideas.png`](../evidence/R1_priya_ideas.png) · [`R1_trace_output.png`](../evidence/R1_trace_output.png) · [`R1_trace_writes.png`](../evidence/R1_trace_writes.png) · [`R1_T7_run_081d8085.json`](../evidence/R1_T7_run_081d8085.json)
