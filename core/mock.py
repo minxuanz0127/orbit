@@ -22,6 +22,13 @@ def mock_response(step: str, payload: dict) -> dict:
     if step == "relationship_update":
         return {**base, **sugg}
     if step == "conversation_outcome":
-        return {**base, **sugg, "understanding": "[mock] understanding", "ideas": ["[mock] idea"], "gaps": [],
+        cands = payload.get("connection_candidates", [])
+        sugg = {**sugg, "suggestions": sugg["suggestions"] + [
+            {"kind": "give_back", "with_person": c["name"], "title": f"[mock] Tell {c['name']}", "why": "[mock]",
+             "priority": 2, "timing_label": "Later", "due_in_days": None, "draft": None,
+             "based_on_fact_ids": [k["id"] for k in c["constraints"]]} for c in cands]}
+        return {**base, **sugg,
+                "candidate_decisions": [{"name": c["name"], "decision": "not_now", "reason": "[mock]"} for c in cands],
+                "replaced_suggestion_ids": [], "understanding": "[mock] understanding", "ideas": ["[mock] idea"], "gaps": [],
                 "ways_to_continue": [], "question_updates": []}
     raise ValueError(step)

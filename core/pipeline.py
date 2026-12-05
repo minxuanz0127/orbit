@@ -15,6 +15,8 @@ Fact corrections/updates/removals flag dependent AI output for review and refres
 """
 from __future__ import annotations
 
+import json
+import re
 from datetime import date, timedelta
 
 from . import db, llm, prompts as P
@@ -155,17 +157,70 @@ def _payload(contact_id: int, **extra) -> dict:
             "career_questions": [{"id": q["id"], "text": q["text"]} for q in db.list_questions()]}
 
 
+CONSTRAINT_TYPES = ("boundary", "preference")
+
+
+def connection_candidates(contact_id: int, encounter_id: int) -> list[dict]:
+    """E1 (deterministic): other contacts this conversation may matter to.
+    Match if one of their career tags appears in the new notes, or their name is mentioned."""
+    enc = db.get_encounter(encounter_id)
+    ex = {k: v for k, v in (enc.get("extracted") or {}).items() if k not in ("career_tags", "contact_updates")}
+    # match on what was said (notes + extracted content), not on the tags Orbit gave this person
+    text = " ".join([enc["raw_text"], json.dumps(ex, ensure_ascii=False)]).lower()
+    out = []
+    for c in db.list_contacts():
+        if c["id"] == contact_id:
+            continue
+        matched = [f"career tag '{t}' appears in the notes" for t in db.tag_list(c) if t and t.lower() in text]
+        first = c["name"].split()[0].lower()
+        if c["name"].lower() in text or re.search(rf"\b{re.escape(first)}\b", text):
+            matched.append("named in the notes")
+        if not matched:
+            continue
+        facts = db.list_facts(c["id"])
+        out.append({"name": c["name"], "role": c["role"], "org": c["org"], "matched_on": matched,
+                    "constraints": [{"id": f["id"], "text": f["text"]} for f in facts if f["type"] in CONSTRAINT_TYPES],
+                    "facts": [{"id": f["id"], "type": f["type"], "text": f["text"]} for f in facts
+                              if f["type"] not in CONSTRAINT_TYPES]})
+    return out
+
+
+def check_candidates(candidates: list[dict], out, run_id: str) -> dict:
+    """E1 (deterministic check after the model call): every candidate got a decision, and any suggestion to a
+    candidate with a constraint cites that constraint. Logged to the run so failures are visible in the trace."""
+    decided = {d.name.lower() for d in out.candidate_decisions}
+    missing = [c["name"] for c in candidates if c["name"].lower() not in decided]
+    uncited = []
+    for c in candidates:
+        cids = {k["id"] for k in c["constraints"]}
+        for sg in out.suggestions:
+            if sg.with_person.lower() == c["name"].lower() and cids and not cids & set(sg.based_on_fact_ids):
+                uncited.append({"person": c["name"], "suggestion": sg.title, "constraint_ids": sorted(cids)})
+    result = {"candidates": [c["name"] for c in candidates],
+              "decisions": [d.model_dump() for d in out.candidate_decisions],
+              "missing_decisions": missing, "constraint_not_cited": uncited,
+              "passed": not missing and not uncited}
+    db.log_check(run_id, "check_candidates", result)
+    return result
+
+
 def conversation_outcome(contact_id: int, encounter_id: int, run_id: str):
-    """After saving a conversation: Momentum snapshot + relationship summary + suggestions (one model call)."""
+    """After saving a conversation: Momentum snapshot + relationship summary + suggestions (one model call).
+    E1: code finds connection candidates and checks the model decided on each.
+    E2: only suggestions the model marks as outdated are retired (an empty answer retires nothing)."""
     version = db.memory_version(contact_id)
+    candidates = connection_candidates(contact_id, encounter_id)
     out, rid, err = llm.call("conversation_outcome", P.CONVERSATION_OUTCOME_V, P.SYSTEM, P.CONVERSATION_OUTCOME,
-                             _payload(contact_id, just_logged_encounter_id=encounter_id), ConversationOutcome, run_id)
+                             _payload(contact_id, just_logged_encounter_id=encounter_id,
+                                      connection_candidates=candidates), ConversationOutcome, run_id)
     if out:
         db.save_insights(encounter_id, contact_id, rid, out.understanding, out.ideas, out.gaps, out.ways_to_continue,
                          [u.model_dump() for u in out.question_updates], out.no_action_needed)
         db.save_connection_state(contact_id, out.summary, out.keep_in_mind, rid, version)
-        db.retire_suggestions(contact_id, rid)
+        db.retire_suggestion_ids(contact_id, out.replaced_suggestion_ids, rid)
         save_suggestions(contact_id, out.suggestions, rid, encounter_id)
+        if candidates:
+            check_candidates(candidates, out, rid)
     return out, rid, err
 
 
@@ -193,9 +248,10 @@ def refresh_suggestions(contact_id: int):
 
 def save_suggestions(contact_id: int, items, run_id: str, encounter_id) -> None:
     """Deterministic write: resolve people by name, keep only fact ids that exist, sort by priority."""
-    fact_ids = {f["id"] for f in db.list_facts(contact_id)}
     for it in sorted(items, key=lambda x: x.priority):
         person = db.find_contact_by_name(it.with_person) if it.with_person else None
+        # fact ids must belong to the person the suggestion is about (a give_back to Alex cites Alex's facts)
+        fact_ids = {f["id"] for f in db.list_facts(contact_id)} | ({f["id"] for f in db.list_facts(person["id"])} if person else set())
         due = (date.today() + timedelta(days=it.due_in_days)).isoformat() if it.due_in_days is not None else None
         db.add_followup(
             contact_id=person["id"] if person else contact_id, kind=it.kind, title=it.title, why=it.why,

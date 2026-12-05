@@ -88,7 +88,18 @@ class RelationshipUpdate(RelationshipSummary):
     no_action_needed: bool
 
 
+class CandidateDecision(BaseModel):
+    """E1: one decision per person in `connection_candidates`."""
+    name: str
+    decision: Literal["suggest", "not_now", "not_relevant"]
+    reason: str = Field(description="one sentence; cite the fact that drove the decision")
+
+
 class ConversationOutcome(RelationshipUpdate):
+    candidate_decisions: list[CandidateDecision] = Field(default_factory=list,
+        description="E1: exactly one entry per person in connection_candidates")
+    replaced_suggestion_ids: list[int] = Field(default_factory=list,
+        description="E2: ids from open_suggestions that are now outdated (done, became a promise, or replaced by a new suggestion)")
     understanding: str = Field(description="short paragraph, then 3-5 markdown bullets of key takeaways, incl. what it adds to the student's topics")
     ideas: list[str] = Field(description="career ideas or threads from this conversation worth exploring")
     gaps: list[str] = Field(description="what the student still doesn't know that this person or their network could help with")

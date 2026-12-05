@@ -57,7 +57,7 @@ _SUGGESTION_RULES = """
 - no_action_needed: true if nothing is genuinely useful right now. Suggesting nothing is fine.
 """
 
-CONVERSATION_OUTCOME_V = "v1.2"
+CONVERSATION_OUTCOME_V = "v2.0 (E1+E2)"
 CONVERSATION_OUTCOME = """
 The student just logged the conversation `just_logged_encounter_id` with the person in `contact_memory`.
 Explain what this conversation means and how to continue, and refresh the long-term relationship view.
@@ -72,7 +72,19 @@ Explain what this conversation means and how to continue, and refresh the long-t
   gaps: what the student still doesn't know that this person or their network could help with.
   ways_to_continue: natural topics or angles for a next conversation with this person.
 - question_updates: for each of `career_questions` this conversation helped with, one short note.
-""" + _SUMMARY_RULES + _SUGGESTION_RULES + "\n`today` is the current date. Everything you write is a clearly labelled AI suggestion; never present it as verified external research.\n"
+""" + _SUMMARY_RULES + _SUGGESTION_RULES + """
+- connection_candidates (E1): other people in the student's network whom this conversation may matter to,
+  found by code (matched_on says why). For EACH candidate, add one entry to candidate_decisions:
+    "suggest" -> also add a suggestion with with_person = that name (usually give_back or close_loop),
+                 based_on_fact_ids listing the candidate's fact ids it relies on;
+    "not_now" -> worth doing later, but their constraints say wait (still add the suggestion, timed after the wait);
+    "not_relevant" -> the match is superficial.
+  A candidate's `constraints` (busy periods, preferences) decide WHEN and HOW: if one applies, the suggestion's
+  timing_label must respect it and its based_on_fact_ids must include that constraint's id.
+- open_suggestions (E2): ideas already shown to the student for this relationship. Keep them unless this
+  conversation makes one outdated. List outdated ids in replaced_suggestion_ids (it was done, it became a promise,
+  or a new suggestion replaces it). Do not repeat an open suggestion that is still valid. Listing nothing is fine.
+""" + "\n`today` is the current date. Everything you write is a clearly labelled AI suggestion; never present it as verified external research.\n"
 
 RELATIONSHIP_SUMMARY_V = "v1"
 RELATIONSHIP_SUMMARY = """

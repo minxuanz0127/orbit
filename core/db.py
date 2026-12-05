@@ -691,6 +691,24 @@ def set_followup_status(fid: int, status: str) -> None:
         _log_write(c, "manual", "set_followup_status", {"followup_id": fid, "status": status})
 
 
+def retire_suggestion_ids(source_contact_id: int, ids, run_id=None) -> int:
+    """E2: retire only the open suggestions the model said are outdated. Ids must belong to this relationship."""
+    ids = [int(i) for i in ids]
+    with connect() as c:
+        n = 0
+        for i in ids:
+            n += c.execute("UPDATE followups SET status='replaced' WHERE id=? AND source_contact_id=? AND status='open'",
+                           (i, source_contact_id)).rowcount
+        _log_write(c, run_id, "retire_suggestions", {"source_contact_id": source_contact_id, "ids": ids, "count": n})
+        return n
+
+
+def log_check(run_id, action: str, detail: dict) -> None:
+    """Record a deterministic harness check in the run's write log so it shows up in Behind the scenes."""
+    with connect() as c:
+        _log_write(c, run_id, action, detail)
+
+
 def retire_suggestions(source_contact_id: int, run_id=None) -> int:
     """Before new suggestions are saved for a relationship, retire the previous *unsaved* open ones.
     Saved, done and dismissed suggestions stay."""
@@ -797,6 +815,8 @@ def contact_memory(cid: int) -> dict:
         "resources": [{"title": r["title"], "note": r["note"]} for r in list_resources(cid)],
         "people_they_recommended": [{"name": r["name"], "context": r["context"], "status": r["status"]}
                                     for r in list_referrals(referrer_id=cid)],
+        "open_suggestions": [{"id": f["id"], "kind": f["kind"], "with_person": f["contact_name"], "title": f["title"]}
+                             for f in list_followups(statuses=("open",), source_contact_id=cid)],
         "saved_suggestions": [{"title": f["title"]} for f in list_followups(cid, ("saved",))],
         "done_or_dismissed_suggestions": [{"title": f["title"], "status": f["status"]}
                                           for f in list_followups(cid, ("done", "dismissed"))],
