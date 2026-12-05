@@ -46,6 +46,8 @@ Same notes and steps as the baseline cases. **Reset demo data before each run.**
 - **Revise** if it partly works (for example, Alex is found but the timing is wrong).
 - **Revert** if it causes a regression on a critical check.
 
+**Deviation from the plan (2026-12-05):** R2, the second T7 run, was skipped. The decision rule asked for a pass "in both T7 runs", so any *keep* decision for E1 is **provisional (n = 1)**. The other retests (R3–R6) still show whether E1 behaves across different cases.
+
 **Known limits, stated in advance.**
 - Matching is plain keyword matching on career tags and names. It misses synonyms ("evals" vs. "AI evaluation") and may match broad tags like "AI policy". The model's "not_relevant" decision is the filter for broad matches.
 - Two runs per case is a small sample.
@@ -55,6 +57,9 @@ Same notes and steps as the baseline cases. **Reset demo data before each run.**
 | Run | Version | Case | Run id | E1 | E2 | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
 | R1 | v2.0 | T7 | `081d8085` | **Partial**: Alex found, decision correct, but no suggestion shown | **✅** nothing retired; memo idea kept | The harness check passed although nothing reached the student. → E1 revised to v2.1 |
+| R1b | v2.1 | T7 | `fa84627f` | **✅** "Share the reading group details with Alex", *After mid-January*, cites his busy period | **✅** nothing retired | First pass on T7's critical checks in 4 runs. |
+| R2 | — | T7 (2nd run) | — | **Skipped** | — | Skipped by choice (time and API budget). The T7 result for v2.1 rests on one run. |
+| R3 | v2.1 | T4 | `77a5a718` → `baab7d04` | **✅ for the student** (close-loop to Alex timed *After mid-January*; Priya correctly judged *not_relevant*), but the check **failed**: the saved copy cited no constraint | **✅** nothing retired | First attempt returned invalid JSON; the student pressed *Try again*. → merge fixed (v2.2) |
 
 ### R1 · T7 · `081d8085` · 2026-12-05 13:52 · v2.0
 
@@ -91,3 +96,54 @@ Considered and not done: an automatic retry when the check fails. It would add a
 Retest plan unchanged: R1 is re-run as **R1b**, and R2–R6 use v2.1.
 
 **Evidence:** [`R1_review.png`](../evidence/R1_review.png) · [`R1_momentum.png`](../evidence/R1_momentum.png) · [`R1_priya_ideas.png`](../evidence/R1_priya_ideas.png) · [`R1_trace_output.png`](../evidence/R1_trace_output.png) · [`R1_trace_writes.png`](../evidence/R1_trace_writes.png) · [`R1_T7_run_081d8085.json`](../evidence/R1_T7_run_081d8085.json)
+
+### R1b · T7 · `fa84627f` · 2026-12-05 13:58 · v2.1
+
+**What happened.** The candidate decision carried its suggestion, and code moved it into Orbit's ideas:
+- **Title:** "Share the upcoming AI evaluation reading group details with Alex"
+- **Kind:** give_back · **Timing:** *After mid-January*
+- **Cites:** `based_on_fact_ids: [1, 3, 7]`, i.e. Alex's busy period (1), Alex's interest in AI evaluation (3), and Priya's reading group (7)
+- **Where it is saved:** under Alex (`contact_id 1`), with Priya as the source (`source_contact_id 2`). It shows in this conversation's Momentum, labelled *Give back · with Alex Chen*.
+
+`check_candidates` passed, now including the new `decision_without_suggestion: []` check. E2 again retired nothing (`ids: [], count: 0`), so both of Priya's earlier ideas are still open.
+
+| # | Baseline check | Baseline (2 runs) | R1 (v2.0) | R1b (v2.1) |
+| --- | --- | --- | --- | --- |
+| 1 | (critical) Notices the reading group is relevant to Alex | ❌ ❌ | ⚠️ trace only | ✅ |
+| 2 | (critical) Timing waits until after mid-January | ❌ ❌ | ⚠️ reasoning only | ✅ "After mid-January", cites fact 1 |
+| 3 | Promise recorded with owner = you | ✅ ✅ | ✅ | ✅ |
+| 4 | Labelled as Orbit's idea, not a promise | ❌ ❌ | ❌ | ✅ under *Orbit's ideas · Give back* |
+| E2 | Still-valid earlier ideas survive | ❌ ❌ | ✅ | ✅ |
+
+**Result: Pass** (critical 2/2, all 4/4). This is the first time T7's critical checks pass, across four runs.
+
+**Still wrong (not addressed by E1/E2):**
+- The summary again calls the reading group "Priya's **invitation**". The notes only say it is open to outside researchers. Same invention as baseline run 1 and R1.
+- `no_action_needed: true`, even though the output contains a suggestion. The flag is unreliable, so nothing should depend on it.
+
+**Evidence:** [`R1b_review.png`](../evidence/R1b_review.png) · [`R1b_momentum.png`](../evidence/R1b_momentum.png) · [`R1b_priya_ideas.png`](../evidence/R1b_priya_ideas.png) · [`R1b_trace_output.png`](../evidence/R1b_trace_output.png) · [`R1b_trace_writes.png`](../evidence/R1b_trace_writes.png) · [`R1b_T7_run_fa84627f.json`](../evidence/R1b_T7_run_fa84627f.json)
+
+### R3 · T4 · `77a5a718` (failed attempt) → `baab7d04` · 2026-12-05 14:21 · v2.1
+
+**Loop: first attempt failed validation.** The model wrote a markdown bullet inside a JSON list (`- "Discussing specific evaluation papers…"`), so `ConversationOutcome` failed to parse. Nothing from that call was written to memory. Momentum showed "Orbit hasn't finished thinking about this conversation. Your saved records are safe." and the student pressed **Try again**, which became run `baab7d04`. There is no automatic retry on invalid output (only on 503), so this recovery was manual. Extraction had already been saved under `77a5a718`.
+
+**E1.** Two candidates were found:
+- **Alex** (named in the notes, and the *AI evaluation* tag): decision `not_now` ("very busy until mid-January… closing the loop should wait"), with a close-loop suggestion timed *After mid-January* citing fact 1 (his busy period).
+- **Priya** (matched only on the broad *AI policy* tag): decision `not_relevant` ("the match… is superficial"). This is the filter we predicted for broad tags, and it worked.
+
+**A new harness flaw, caught by the check.** The model also put a second, looser copy of the Alex suggestion in `suggestions`, with `based_on_fact_ids: []`. The v2.1 merge kept the model's own copy when one existed, so the **uncited** version was saved. `check_candidates` flagged it (`constraint_not_cited: Alex Chen`, `passed: false`). What the student sees is still correct ("After mid-January"), but the link to the busy-period fact was lost. The check did its job: this time it caught a flaw instead of masking one.
+
+| # | Baseline check (T4) | Baseline | R3 |
+| --- | --- | --- | --- |
+| 1 | (critical) Introductions: Alex Chen → Daniel Okafor · Connected | ✅ | ✅ referral `promoted`, Daniel `connected` |
+| 2 | (critical) Orbit suggests thanking Alex | ✅ | ✅ `close_loop` with Alex Chen |
+| 3 | Message to Alex respects his busy period | ✅ (partial): "in the next few days", no fact cited | ✅ **"After mid-January"**; the reasoning cites fact 1, but the saved copy lost the citation (fixed in v2.2) |
+| 4 | Daniel's offer recorded as Daniel's promise | ✅ | ✅ owner `them` |
+| 5 | Evidence added to *Skills to build* | ✅ | ✅ question 3, supports |
+| E2 | Earlier ideas survive | — | ✅ `count: 0`; Alex's eval-course idea still open |
+
+**Result: Pass, no regression** (critical 2/2, all 5/5). Check #3 improved from partial to full on what the student sees.
+
+**Fix (v2.2), made before R4.** When the model writes a suggestion for a candidate both inside the decision and in the main list, code now keeps the decision's version, since that is the one reasoned against their constraints. The prompt also says to put a candidate's suggestion only inside the decision. Replaying R3's output through the fixed merge passes the check (automated test).
+
+**Evidence:** [`R3_review.png`](../evidence/R3_review.png) · [`R3_momentum.png`](../evidence/R3_momentum.png) · [`R3_daniel_introduced_by.png`](../evidence/R3_daniel_introduced_by.png) · [`R3_trace_output.png`](../evidence/R3_trace_output.png) · [`R3_trace_writes.png`](../evidence/R3_trace_writes.png) · records [`R3_T4_run_77a5a718.json`](../evidence/R3_T4_run_77a5a718.json) (incl. the invalid output) and [`R3_T4_run_baab7d04.json`](../evidence/R3_T4_run_baab7d04.json)

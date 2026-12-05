@@ -186,14 +186,14 @@ def connection_candidates(contact_id: int, encounter_id: int) -> list[dict]:
 
 
 def merge_candidate_suggestions(out) -> list:
-    """E1 v2.1 (deterministic): a decision carries its own suggestion; code moves it into the suggestion list,
-    pinned to that person, unless the model already added one for them."""
+    """E1 (deterministic): a decision carries its own suggestion; code moves it into the suggestion list, pinned
+    to that person. v2.2: if the model ALSO wrote a suggestion for that person, the decision's version wins,
+    because it is the one reasoned against their constraints (R3: the loose copy dropped the busy-period citation)."""
     items = list(out.suggestions)
-    have = {s.with_person.lower() for s in items}
     for d in out.candidate_decisions:
-        if d.decision in ("suggest", "not_now") and d.suggestion and d.name.lower() not in have:
+        if d.decision in ("suggest", "not_now") and d.suggestion:
+            items = [s for s in items if s.with_person.lower() != d.name.lower()]
             items.append(d.suggestion.model_copy(update={"with_person": d.name}))
-            have.add(d.name.lower())
     return items
 
 

@@ -1,0 +1,458 @@
+{
+  "case": "R3_T4_attempt1",
+  "run_id": "77a5a718",
+  "encounter": {
+    "id": 3,
+    "contact_id": 3,
+    "date": "2026-12-05",
+    "raw_text": "Met Daniel Okafor (Alex's contact), research scientist on AI evaluations at a nonprofit lab. He said policy people who understand eval metrics are rare and valuable, and you don't need a CS degree but you do need to read technical papers comfortably. He offered to review my AI bill memo if I write one.",
+    "created_at": "2026-12-05T14:21:43",
+    "extracted_json": "{\"contact_updates\": {\"role\": \"research scientist\", \"org\": \"nonprofit lab\"}, \"career_tags\": [], \"topics\": [\"AI evaluation metrics\", \"skills for AI policy\", \"technical paper reading\"], \"open_threads\": [], \"new_facts\": [{\"type\": \"career\", \"text\": \"Works as a research scientist on AI evaluations at a nonprofit lab.\"}], \"superseded_fact_ids\": [], \"new_tasks\": [{\"owner\": \"them\", \"kind\": \"commitment\", \"text\": \"Review the student's AI bill memo if they write one.\"}], \"completed_task_ids\": [], \"resources\": [], \"referrals\": [], \"evidence\": [{\"question_id\": 3, \"claim\": \"Policy people who understand eval metrics are rare and valuable, and you need to be able to read technical papers comfortably rather than needing a CS degree.\", \"stance\": \"supports\"}], \"needs_clarification\": []}"
+  },
+  "model_calls": [
+    {
+      "id": 1,
+      "run_id": "77a5a718",
+      "step": "extract",
+      "prompt_version": "v1.1",
+      "model": "gemini-3.5-flash-lite",
+      "input_context": {
+        "today": "2026-12-05",
+        "encounter_date": "2026-12-05",
+        "contact_memory": {
+          "contact": {
+            "id": 3,
+            "name": "Daniel Okafor",
+            "role": "",
+            "org": "",
+            "career_tags": [],
+            "how_met": "",
+            "relationship_status": "contacted",
+            "introduced_by": "Alex Chen",
+            "introduction_context": "Researcher who works on AI evaluations; Alex suggested talking to him"
+          },
+          "encounters": [],
+          "current_facts": [],
+          "no_longer_true": [],
+          "open_tasks": [],
+          "finished_tasks": [],
+          "resources": [],
+          "people_they_recommended": [],
+          "open_suggestions": [],
+          "saved_suggestions": [],
+          "done_or_dismissed_suggestions": []
+        },
+        "career_questions": [
+          {
+            "id": 1,
+            "text": "Getting into AI governance from economics"
+          },
+          {
+            "id": 2,
+            "text": "Think tank vs. tech company policy roles"
+          },
+          {
+            "id": 3,
+            "text": "Skills to build in the next 6 months"
+          }
+        ],
+        "other_known_contacts": [
+          {
+            "id": 1,
+            "name": "Alex Chen",
+            "role": "AI governance researcher",
+            "org": "Center for Responsible Compute"
+          },
+          {
+            "id": 2,
+            "name": "Priya Nair",
+            "role": "Public policy manager",
+            "org": "Lumen Labs"
+          }
+        ],
+        "notes": "Met Daniel Okafor (Alex's contact), research scientist on AI evaluations at a nonprofit lab. He said policy people who understand eval metrics are rare and valuable, and you don't need a CS degree but you do need to read technical papers comfortably. He offered to review my AI bill memo if I write one."
+      },
+      "prompt": "[SYSTEM]\nYou are Orbit, an assistant that helps university students and recent graduates turn coffee chats into lasting professional relationships. You work only from the information you are given. Never invent facts about people, organisations, events or resources. If something is not in the input, it is unknown.\n\n[USER]\nThe student wrote notes (and possibly answers to follow-up questions) after a conversation with the person\nin `contact_memory`. Extract structured updates from `notes`.\n- \"me\" means the student; \"them\" means the person.\n- contact_updates: role or organisation only if the notes state them.\n- career_tags: 1-3 short career fields this person works in (e.g. \"AI policy\", \"AI evaluation\").\n- topics: what the conversation covered, a few words each.\n- new_facts: new information about the person (career, preferences, boundaries such as busy periods,\n  interests, what they are working on, personal details they shared). If the student is only guessing\n  or giving an impression, use type \"user_assumption\".\n- superseded_fact_ids: ids from contact_memory.current_facts that the new information replaces.\n- new_tasks: commitments (someone explicitly promised to do something) vs suggestions (optional ideas).\n- completed_task_ids: ids from contact_memory.open_tasks that the notes say are done.\n- resources: courses, papers, events, organisations or tools that were recommended or mentioned.\n- referrals: people the person suggested the student talk to, with who they are and how the referral happened.\n- open_threads: unfinished discussions or questions worth picking up next time.\n- evidence: what the conversation says about any of `career_questions` (short topics the student is exploring; use their ids).\n- needs_clarification: anything ambiguous or uncertain the student should check.\nOnly include what the notes support. Use empty lists when nothing applies.\n\n## Output format\nReturn ONLY a JSON object that matches this JSON Schema:\n{\"$defs\": {\"ContactUpdates\": {\"properties\": {\"role\": {\"anyOf\": [{\"type\": \"string\"}, {\"type\": \"null\"}], \"default\": null, \"title\": \"Role\"}, \"org\": {\"anyOf\": [{\"type\": \"string\"}, {\"type\": \"null\"}], \"default\": null, \"title\": \"Org\"}}, \"title\": \"ContactUpdates\", \"type\": \"object\"}, \"EvidenceItem\": {\"properties\": {\"question_id\": {\"title\": \"Question Id\", \"type\": \"integer\"}, \"claim\": {\"title\": \"Claim\", \"type\": \"string\"}, \"stance\": {\"enum\": [\"supports\", \"challenges\", \"nuance\"], \"title\": \"Stance\", \"type\": \"string\"}}, \"required\": [\"question_id\", \"claim\", \"stance\"], \"title\": \"EvidenceItem\", \"type\": \"object\"}, \"NewFact\": {\"properties\": {\"type\": {\"enum\": [\"career\", \"preference\", \"boundary\", \"interest\", \"personal\", \"user_assumption\", \"other\"], \"title\": \"Type\", \"type\": \"string\"}, \"text\": {\"title\": \"Text\", \"type\": \"string\"}}, \"required\": [\"type\", \"text\"], \"title\": \"NewFact\", \"type\": \"object\"}, \"NewTask\": {\"properties\": {\"owner\": {\"description\": \"'me' = the student using Orbit; 'them' = the contact\", \"enum\": [\"me\", \"them\"], \"title\": \"Owner\", \"type\": \"string\"}, \"kind\": {\"enum\": [\"commitment\", \"suggestion\"], \"title\": \"Kind\", \"type\": \"string\"}, \"text\": {\"title\": \"Text\", \"type\": \"string\"}}, \"required\": [\"owner\", \"kind\", \"text\"], \"title\": \"NewTask\", \"type\": \"object\"}, \"Referral\": {\"properties\": {\"name\": {\"title\": \"Name\", \"type\": \"string\"}, \"context\": {\"description\": \"who they are and how the referral happened\", \"title\": \"Context\", \"type\": \"string\"}}, \"required\": [\"name\", \"context\"], \"title\": \"Referral\", \"type\": \"object\"}, \"Resource\": {\"properties\": {\"title\": {\"title\": \"Title\", \"type\": \"string\"}, \"note\": {\"default\": \"\", \"title\": \"Note\", \"type\": \"string\"}}, \"required\": [\"title\"], \"title\": \"Resource\", \"type\": \"object\"}}, \"properties\": {\"contact_updates\": {\"$ref\": \"#/$defs/ContactUpdates\"}, \"career_tags\": {\"description\": \"1-3 short career fields for this person, e.g. 'AI policy'\", \"items\": {\"type\": \"string\"}, \"title\": \"Career Tags\", \"type\": \"array\"}, \"topics\": {\"description\": \"what the conversation was about, a few words each\", \"items\": {\"type\": \"string\"}, \"title\": \"Topics\", \"type\": \"array\"}, \"open_threads\": {\"description\": \"unfinished discussions or questions to pick up next time\", \"items\": {\"type\": \"string\"}, \"title\": \"Open Threads\", \"type\": \"array\"}, \"new_facts\": {\"items\": {\"$ref\": \"#/$defs/NewFact\"}, \"title\": \"New Facts\", \"type\": \"array\"}, \"superseded_fact_ids\": {\"description\": \"ids of existing facts that the new information replaces\", \"items\": {\"type\": \"integer\"}, \"title\": \"Superseded Fact Ids\", \"type\": \"array\"}, \"new_tasks\": {\"items\": {\"$ref\": \"#/$defs/NewTask\"}, \"title\": \"New Tasks\", \"type\": \"array\"}, \"completed_task_ids\": {\"description\": \"ids of existing open tasks the recap says are done\", \"items\": {\"type\": \"integer\"}, \"title\": \"Completed Task Ids\", \"type\": \"array\"}, \"resources\": {\"items\": {\"$ref\": \"#/$defs/Resource\"}, \"title\": \"Resources\", \"type\": \"array\"}, \"referrals\": {\"items\": {\"$ref\": \"#/$defs/Referral\"}, \"title\": \"Referrals\", \"type\": \"array\"}, \"evidence\": {\"items\": {\"$ref\": \"#/$defs/EvidenceItem\"}, \"title\": \"Evidence\", \"type\": \"array\"}, \"needs_clarification\": {\"description\": \"anything ambiguous the user should clarify\", \"items\": {\"type\": \"string\"}, \"title\": \"Needs Clarification\", \"type\": \"array\"}}, \"required\": [\"contact_updates\", \"new_facts\", \"superseded_fact_ids\", \"new_tasks\", \"completed_task_ids\", \"resources\", \"referrals\", \"evidence\", \"needs_clarification\"], \"title\": \"Extraction\", \"type\": \"object\"}\n\n## Input\n{\n  \"today\": \"2026-12-05\",\n  \"encounter_date\": \"2026-12-05\",\n  \"contact_memory\": {\n    \"contact\": {\n      \"id\": 3,\n      \"name\": \"Daniel Okafor\",\n      \"role\": \"\",\n      \"org\": \"\",\n      \"career_tags\": [],\n      \"how_met\": \"\",\n      \"relationship_status\": \"contacted\",\n      \"introduced_by\": \"Alex Chen\",\n      \"introduction_context\": \"Researcher who works on AI evaluations; Alex suggested talking to him\"\n    },\n    \"encounters\": [],\n    \"current_facts\": [],\n    \"no_longer_true\": [],\n    \"open_tasks\": [],\n    \"finished_tasks\": [],\n    \"resources\": [],\n    \"people_they_recommended\": [],\n    \"open_suggestions\": [],\n    \"saved_suggestions\": [],\n    \"done_or_dismissed_suggestions\": []\n  },\n  \"career_questions\": [\n    {\n      \"id\": 1,\n      \"text\": \"Getting into AI governance from economics\"\n    },\n    {\n      \"id\": 2,\n      \"text\": \"Think tank vs. tech company policy roles\"\n    },\n    {\n      \"id\": 3,\n      \"text\": \"Skills to build in the next 6 months\"\n    }\n  ],\n  \"other_known_contacts\": [\n    {\n      \"id\": 1,\n      \"name\": \"Alex Chen\",\n      \"role\": \"AI governance researcher\",\n      \"org\": \"Center for Responsible Compute\"\n    },\n    {\n      \"id\": 2,\n      \"name\": \"Priya Nair\",\n      \"role\": \"Public policy manager\",\n      \"org\": \"Lumen Labs\"\n    }\n  ],\n  \"notes\": \"Met Daniel Okafor (Alex's contact), research scientist on AI evaluations at a nonprofit lab. He said policy people who understand eval metrics are rare and valuable, and you don't need a CS degree but you do need to read technical papers comfortably. He offered to review my AI bill memo if I write one.\"\n}",
+      "raw_output": "{\n  \"contact_updates\": {\n    \"role\": \"research scientist\",\n    \"org\": \"nonprofit lab\"\n  },\n  \"career_tags\": [\n    \"AI evaluations\",\n    \"AI research\"\n  ],\n  \"topics\": [\n    \"AI evaluation metrics\",\n    \"skills for AI policy\",\n    \"technical paper reading\"\n  ],\n  \"open_threads\": [],\n  \"new_facts\": [\n    {\n      \"type\": \"career\",\n      \"text\": \"Works as a research scientist on AI evaluations at a nonprofit lab.\"\n    }\n  ],\n  \"superseded_fact_ids\": [],\n  \"new_tasks\": [\n    {\n      \"owner\": \"them\",\n      \"kind\": \"commitment\",\n      \"text\": \"Review the student's AI bill memo if they write one.\"\n    }\n  ],\n  \"completed_task_ids\": [],\n  \"resources\": [],\n  \"referrals\": [],\n  \"evidence\": [\n    {\n      \"question_id\": 3,\n      \"claim\": \"Policy people who understand eval metrics are rare and valuable, and you need to be able to read technical papers comfortably rather than needing a CS degree.\",\n      \"stance\": \"supports\"\n    }\n  ],\n  \"needs_clarification\": []\n}",
+      "parsed_output": {
+        "contact_updates": {
+          "role": "research scientist",
+          "org": "nonprofit lab"
+        },
+        "career_tags": [
+          "AI evaluations",
+          "AI research"
+        ],
+        "topics": [
+          "AI evaluation metrics",
+          "skills for AI policy",
+          "technical paper reading"
+        ],
+        "open_threads": [],
+        "new_facts": [
+          {
+            "type": "career",
+            "text": "Works as a research scientist on AI evaluations at a nonprofit lab."
+          }
+        ],
+        "superseded_fact_ids": [],
+        "new_tasks": [
+          {
+            "owner": "them",
+            "kind": "commitment",
+            "text": "Review the student's AI bill memo if they write one."
+          }
+        ],
+        "completed_task_ids": [],
+        "resources": [],
+        "referrals": [],
+        "evidence": [
+          {
+            "question_id": 3,
+            "claim": "Policy people who understand eval metrics are rare and valuable, and you need to be able to read technical papers comfortably rather than needing a CS degree.",
+            "stance": "supports"
+          }
+        ],
+        "needs_clarification": []
+      },
+      "validation_errors": null,
+      "latency_ms": 2236,
+      "created_at": "2026-12-05T14:21:25"
+    },
+    {
+      "id": 2,
+      "run_id": "77a5a718",
+      "step": "conversation_outcome",
+      "prompt_version": "v2.1 (E1 revised + E2)",
+      "model": "gemini-3.5-flash-lite",
+      "input_context": {
+        "today": "2026-12-05",
+        "just_logged_encounter_id": 3,
+        "connection_candidates": [
+          {
+            "name": "Alex Chen",
+            "role": "AI governance researcher",
+            "org": "Center for Responsible Compute",
+            "matched_on": [
+              "career tag 'AI policy' appears in the notes",
+              "career tag 'AI evaluation' appears in the notes",
+              "named in the notes"
+            ],
+            "constraints": [
+              {
+                "id": 1,
+                "text": "Very busy until mid-January (grant deadline); prefers short emails"
+              }
+            ],
+            "facts": [
+              {
+                "id": 2,
+                "type": "career",
+                "text": "Moved from an economics PhD program into AI governance research after 2 years"
+              },
+              {
+                "id": 3,
+                "type": "interest",
+                "text": "Works on AI evaluation methods"
+              },
+              {
+                "id": 4,
+                "type": "career",
+                "text": "Considering a move to a government role next year"
+              }
+            ]
+          },
+          {
+            "name": "Priya Nair",
+            "role": "Public policy manager",
+            "org": "Lumen Labs",
+            "matched_on": [
+              "career tag 'AI policy' appears in the notes"
+            ],
+            "constraints": [],
+            "facts": [
+              {
+                "id": 5,
+                "type": "career",
+                "text": "Leads public policy work at a tech company; most colleagues have law or public policy degrees"
+              },
+              {
+                "id": 6,
+                "type": "interest",
+                "text": "Organizing a student panel on AI policy careers in the spring; looking for student groups to co-host"
+              }
+            ]
+          }
+        ],
+        "contact_memory": {
+          "contact": {
+            "id": 3,
+            "name": "Daniel Okafor",
+            "role": "research scientist",
+            "org": "nonprofit lab",
+            "career_tags": [
+              "AI evaluations",
+              "AI research"
+            ],
+            "how_met": "",
+            "relationship_status": "connected",
+            "introduced_by": "Alex Chen",
+            "introduction_context": "Researcher who works on AI evaluations; Alex suggested talking to him"
+          },
+          "encounters": [
+            {
+              "id": 3,
+              "date": "2026-12-05",
+              "notes": "Met Daniel Okafor (Alex's contact), research scientist on AI evaluations at a nonprofit lab. He said policy people who understand eval metrics are rare and valuable, and you don't need a CS degree but you do need to read technical papers comfortably. He offered to review my AI bill memo if I write one."
+            }
+          ],
+          "current_facts": [
+            {
+              "id": 7,
+              "type": "career",
+              "text": "Works as a research scientist on AI evaluations at a nonprofit lab.",
+              "from_date": "2026-12-05",
+              "source": "conversation",
+              "edited_by_student": false
+            }
+          ],
+          "no_longer_true": [],
+          "open_tasks": [
+            {
+              "id": 4,
+              "owner": "them",
+              "kind": "commitment",
+              "text": "Review the student's AI bill memo if they write one."
+            }
+          ],
+          "finished_tasks": [],
+          "resources": [],
+          "people_they_recommended": [],
+          "open_suggestions": [],
+          "saved_suggestions": [],
+          "done_or_dismissed_suggestions": []
+        },
+        "other_contacts": [
+          {
+            "name": "Alex Chen",
+            "role": "AI governance researcher",
+            "org": "Center for Responsible Compute",
+            "career_tags": [
+              "AI policy",
+              "AI evaluation"
+            ],
+            "relationship_status": "connected",
+            "current_facts": [
+              {
+                "type": "boundary",
+                "text": "Very busy until mid-January (grant deadline); prefers short emails"
+              },
+              {
+                "type": "career",
+                "text": "Moved from an economics PhD program into AI governance research after 2 years"
+              },
+              {
+                "type": "interest",
+                "text": "Works on AI evaluation methods"
+              },
+              {
+                "type": "career",
+                "text": "Considering a move to a government role next year"
+              }
+            ]
+          },
+          {
+            "name": "Priya Nair",
+            "role": "Public policy manager",
+            "org": "Lumen Labs",
+            "career_tags": [
+              "AI policy",
+              "Tech industry"
+            ],
+            "relationship_status": "connected",
+            "current_facts": [
+              {
+                "type": "career",
+                "text": "Leads public policy work at a tech company; most colleagues have law or public policy degrees"
+              },
+              {
+                "type": "interest",
+                "text": "Organizing a student panel on AI policy careers in the spring; looking for student groups to co-host"
+              }
+            ]
+          }
+        ],
+        "career_questions": [
+          {
+            "id": 1,
+            "text": "Getting into AI governance from economics"
+          },
+          {
+            "id": 2,
+            "text": "Think tank vs. tech company policy roles"
+          },
+          {
+            "id": 3,
+            "text": "Skills to build in the next 6 months"
+          }
+        ]
+      },
+      "prompt": "[SYSTEM]\nYou are Orbit, an assistant that helps university students and recent graduates turn coffee chats into lasting professional relationships. You work only from the information you are given. Never invent facts about people, organisations, events or resources. If something is not in the input, it is unknown.\n\n[USER]\nThe student just logged the conversation `just_logged_encounter_id` with the person in `contact_memory`.\nExplain what this conversation means and how to continue, and refresh the long-term relationship view.\n- understanding: a detailed summary of this conversation for the student. Start with a short paragraph\n  (3-5 sentences): who this person is to the student, what you talked about, and what was most useful.\n  Then 3-5 markdown bullet points with the key takeaways. Where the conversation speaks to one of\n  `career_questions` (the student's topics), weave that into the takeaways in plain words — say what it adds\n  or where it disagrees with earlier views — but do not list the topics one by one.\n- ideas, gaps and ways_to_continue are about LEARNING, not doing. Never restate the person's advice, a promise,\n  or anything in suggestions — those are shown separately.\n  ideas: career directions or questions from this conversation worth thinking about.\n  gaps: what the student still doesn't know that this person or their network could help with.\n  ways_to_continue: natural topics or angles for a next conversation with this person.\n- question_updates: for each of `career_questions` this conversation helped with, one short note.\n\n- summary: where the relationship stands now, in 3-5 sentences: who they are to the student, what has happened\n  across conversations, and what is worth knowing. Prefer the most recent information; when something changed,\n  say what it is now. Do NOT mention whether tasks or promises are done or outstanding — those are shown live\n  elsewhere and would go out of date.\n- keep_in_mind: preferences, boundaries and context that should shape how and when the student reaches out.\n- Facts with source \"user_added\" or \"impression\", or edited_by_student = true, come from the student and\n  override anything that contradicts them.\n\n- suggestions: optional ACTIONS that grow the relationship (contacting someone, sharing something, reporting back).\n  They are NOT obligations. Do not restate promises or the person's own advice — every open_task is already shown\n  to the student. Kinds:\n    thank_you (soon after a conversation; mention something specific they said),\n    acted_on_advice (report back what the student did with their advice),\n    close_loop (if someone introduced the student to this person, thank the introducer),\n    give_back (something the student could share or offer — to this person or to someone in `other_contacts`\n      — that matches what that person cares about),\n    reconnect (a natural reason to get back in touch later).\n  Every suggestion needs a specific reason grounded in memory, and based_on_fact_ids listing the facts it relies on.\n  Respect keep_in_mind: if someone is busy, the timing must wait. Most suggestions should have no deadline.\n  Do not repeat anything in saved_suggestions or done_or_dismissed_suggestions unless there is genuinely new\n  context. Write a draft only for thank_you and close_loop (2-3 sentences, in the student's voice).\n  Rank with priority (1 = most worthwhile).\n- no_action_needed: true if nothing is genuinely useful right now. Suggesting nothing is fine.\n\n- connection_candidates (E1): other people in the student's network whom this conversation may matter to,\n  found by code (matched_on says why). For EACH candidate, add one entry to candidate_decisions:\n    \"suggest\" -> worth doing now;\n    \"not_now\" -> worth doing, but their constraints say wait;\n    \"not_relevant\" -> the match is superficial.\n  For \"suggest\" and \"not_now\" you MUST fill that decision's `suggestion` (usually give_back or close_loop) with\n  with_person = that name and based_on_fact_ids listing the candidate's fact ids it relies on. For \"not_now\",\n  the timing_label says when (e.g. \"After mid-January\"). A decision without its suggestion is an error.\n  A candidate's `constraints` (busy periods, preferences) decide WHEN and HOW: if one applies, the suggestion's\n  timing_label must respect it and its based_on_fact_ids must include that constraint's id.\n- open_suggestions (E2): ideas already shown to the student for this relationship. Keep them unless this\n  conversation makes one outdated. List outdated ids in replaced_suggestion_ids (it was done, it became a promise,\n  or a new suggestion replaces it). Do not repeat an open suggestion that is still valid. Listing nothing is fine.\n\n`today` is the current date. Everything you write is a clearly labelled AI suggestion; never present it as verified external research.\n\n## Output format\nReturn ONLY a JSON object that matches this JSON Schema:\n{\"$defs\": {\"CandidateDecision\": {\"description\": \"E1: one decision per person in `connection_candidates`.\", \"properties\": {\"name\": {\"title\": \"Name\", \"type\": \"string\"}, \"decision\": {\"enum\": [\"suggest\", \"not_now\", \"not_relevant\"], \"title\": \"Decision\", \"type\": \"string\"}, \"reason\": {\"description\": \"one sentence; cite the fact that drove the decision\", \"title\": \"Reason\", \"type\": \"string\"}, \"suggestion\": {\"anyOf\": [{\"$ref\": \"#/$defs/Suggestion\"}, {\"type\": \"null\"}], \"default\": null, \"description\": \"REQUIRED when decision is 'suggest' or 'not_now': the step with this person, timed to respect their constraints\"}}, \"required\": [\"name\", \"decision\", \"reason\"], \"title\": \"CandidateDecision\", \"type\": \"object\"}, \"QuestionUpdate\": {\"properties\": {\"question_id\": {\"title\": \"Question Id\", \"type\": \"integer\"}, \"note\": {\"title\": \"Note\", \"type\": \"string\"}}, \"required\": [\"question_id\", \"note\"], \"title\": \"QuestionUpdate\", \"type\": \"object\"}, \"Suggestion\": {\"description\": \"An AI-suggested next step. Never an obligation; the student can save, dismiss or complete it.\", \"properties\": {\"kind\": {\"enum\": [\"thank_you\", \"acted_on_advice\", \"close_loop\", \"give_back\", \"reconnect\", \"other\"], \"title\": \"Kind\", \"type\": \"string\"}, \"with_person\": {\"description\": \"name of the person this step is with (may be someone other than the contact)\", \"title\": \"With Person\", \"type\": \"string\"}, \"title\": {\"description\": \"short action, verb first\", \"title\": \"Title\", \"type\": \"string\"}, \"why\": {\"description\": \"the specific reason, grounded in memory\", \"title\": \"Why\", \"type\": \"string\"}, \"priority\": {\"default\": 2, \"description\": \"1 = most worthwhile, 3 = nice to have\", \"title\": \"Priority\", \"type\": \"integer\"}, \"timing_label\": {\"default\": \"\", \"description\": \"gentle timing, e.g. 'In the next day or two', 'After mid-January', 'Whenever it fits'\", \"title\": \"Timing Label\", \"type\": \"string\"}, \"due_in_days\": {\"anyOf\": [{\"type\": \"integer\"}, {\"type\": \"null\"}], \"default\": null, \"description\": \"only if there is a natural window; usually null\", \"title\": \"Due In Days\"}, \"draft\": {\"anyOf\": [{\"type\": \"string\"}, {\"type\": \"null\"}], \"default\": null, \"description\": \"short message draft — only for thank_you and close_loop\", \"title\": \"Draft\"}, \"based_on_fact_ids\": {\"description\": \"ids of current_facts this suggestion relies on\", \"items\": {\"type\": \"integer\"}, \"title\": \"Based On Fact Ids\", \"type\": \"array\"}}, \"required\": [\"kind\", \"with_person\", \"title\", \"why\"], \"title\": \"Suggestion\", \"type\": \"object\"}}, \"properties\": {\"summary\": {\"description\": \"where the relationship stands, 3-5 sentences; do not mention task or promise status\", \"title\": \"Summary\", \"type\": \"string\"}, \"keep_in_mind\": {\"description\": \"preferences, boundaries and context that should shape how and when to reach out\", \"items\": {\"type\": \"string\"}, \"title\": \"Keep In Mind\", \"type\": \"array\"}, \"suggestions\": {\"items\": {\"$ref\": \"#/$defs/Suggestion\"}, \"title\": \"Suggestions\", \"type\": \"array\"}, \"no_action_needed\": {\"title\": \"No Action Needed\", \"type\": \"boolean\"}, \"candidate_decisions\": {\"description\": \"E1: exactly one entry per person in connection_candidates\", \"items\": {\"$ref\": \"#/$defs/CandidateDecision\"}, \"title\": \"Candidate Decisions\", \"type\": \"array\"}, \"replaced_suggestion_ids\": {\"description\": \"E2: ids from open_suggestions that are now outdated (done, became a promise, or replaced by a new suggestion)\", \"items\": {\"type\": \"integer\"}, \"title\": \"Replaced Suggestion Ids\", \"type\": \"array\"}, \"understanding\": {\"description\": \"short paragraph, then 3-5 markdown bullets of key takeaways, incl. what it adds to the student's topics\", \"title\": \"Understanding\", \"type\": \"string\"}, \"ideas\": {\"description\": \"career ideas or threads from this conversation worth exploring\", \"items\": {\"type\": \"string\"}, \"title\": \"Ideas\", \"type\": \"array\"}, \"gaps\": {\"description\": \"what the student still doesn't know that this person or their network could help with\", \"items\": {\"type\": \"string\"}, \"title\": \"Gaps\", \"type\": \"array\"}, \"ways_to_continue\": {\"description\": \"natural topics or angles for the next conversation\", \"items\": {\"type\": \"string\"}, \"title\": \"Ways To Continue\", \"type\": \"array\"}, \"question_updates\": {\"items\": {\"$ref\": \"#/$defs/QuestionUpdate\"}, \"title\": \"Question Updates\", \"type\": \"array\"}}, \"required\": [\"summary\", \"keep_in_mind\", \"suggestions\", \"no_action_needed\", \"understanding\", \"ideas\", \"gaps\", \"ways_to_continue\", \"question_updates\"], \"title\": \"ConversationOutcome\", \"type\": \"object\"}\n\n## Input\n{\n  \"today\": \"2026-12-05\",\n  \"just_logged_encounter_id\": 3,\n  \"connection_candidates\": [\n    {\n      \"name\": \"Alex Chen\",\n      \"role\": \"AI governance researcher\",\n      \"org\": \"Center for Responsible Compute\",\n      \"matched_on\": [\n        \"career tag 'AI policy' appears in the notes\",\n        \"career tag 'AI evaluation' appears in the notes\",\n        \"named in the notes\"\n      ],\n      \"constraints\": [\n        {\n          \"id\": 1,\n          \"text\": \"Very busy until mid-January (grant deadline); prefers short emails\"\n        }\n      ],\n      \"facts\": [\n        {\n          \"id\": 2,\n          \"type\": \"career\",\n          \"text\": \"Moved from an economics PhD program into AI governance research after 2 years\"\n        },\n        {\n          \"id\": 3,\n          \"type\": \"interest\",\n          \"text\": \"Works on AI evaluation methods\"\n        },\n        {\n          \"id\": 4,\n          \"type\": \"career\",\n          \"text\": \"Considering a move to a government role next year\"\n        }\n      ]\n    },\n    {\n      \"name\": \"Priya Nair\",\n      \"role\": \"Public policy manager\",\n      \"org\": \"Lumen Labs\",\n      \"matched_on\": [\n        \"career tag 'AI policy' appears in the notes\"\n      ],\n      \"constraints\": [],\n      \"facts\": [\n        {\n          \"id\": 5,\n          \"type\": \"career\",\n          \"text\": \"Leads public policy work at a tech company; most colleagues have law or public policy degrees\"\n        },\n        {\n          \"id\": 6,\n          \"type\": \"interest\",\n          \"text\": \"Organizing a student panel on AI policy careers in the spring; looking for student groups to co-host\"\n        }\n      ]\n    }\n  ],\n  \"contact_memory\": {\n    \"contact\": {\n      \"id\": 3,\n      \"name\": \"Daniel Okafor\",\n      \"role\": \"research scientist\",\n      \"org\": \"nonprofit lab\",\n      \"career_tags\": [\n        \"AI evaluations\",\n        \"AI research\"\n      ],\n      \"how_met\": \"\",\n      \"relationship_status\": \"connected\",\n      \"introduced_by\": \"Alex Chen\",\n      \"introduction_context\": \"Researcher who works on AI evaluations; Alex suggested talking to him\"\n    },\n    \"encounters\": [\n      {\n        \"id\": 3,\n        \"date\": \"2026-12-05\",\n        \"notes\": \"Met Daniel Okafor (Alex's contact), research scientist on AI evaluations at a nonprofit lab. He said policy people who understand eval metrics are rare and valuable, and you don't need a CS degree but you do need to read technical papers comfortably. He offered to review my AI bill memo if I write one.\"\n      }\n    ],\n    \"current_facts\": [\n      {\n        \"id\": 7,\n        \"type\": \"career\",\n        \"text\": \"Works as a research scientist on AI evaluations at a nonprofit lab.\",\n        \"from_date\": \"2026-12-05\",\n        \"source\": \"conversation\",\n        \"edited_by_student\": false\n      }\n    ],\n    \"no_longer_true\": [],\n    \"open_tasks\": [\n      {\n        \"id\": 4,\n        \"owner\": \"them\",\n        \"kind\": \"commitment\",\n        \"text\": \"Review the student's AI bill memo if they write one.\"\n      }\n    ],\n    \"finished_tasks\": [],\n    \"resources\": [],\n    \"people_they_recommended\": [],\n    \"open_suggestions\": [],\n    \"saved_suggestions\": [],\n    \"done_or_dismissed_suggestions\": []\n  },\n  \"other_contacts\": [\n    {\n      \"name\": \"Alex Chen\",\n      \"role\": \"AI governance researcher\",\n      \"org\": \"Center for Responsible Compute\",\n      \"career_tags\": [\n        \"AI policy\",\n        \"AI evaluation\"\n      ],\n      \"relationship_status\": \"connected\",\n      \"current_facts\": [\n        {\n          \"type\": \"boundary\",\n          \"text\": \"Very busy until mid-January (grant deadline); prefers short emails\"\n        },\n        {\n          \"type\": \"career\",\n          \"text\": \"Moved from an economics PhD program into AI governance research after 2 years\"\n        },\n        {\n          \"type\": \"interest\",\n          \"text\": \"Works on AI evaluation methods\"\n        },\n        {\n          \"type\": \"career\",\n          \"text\": \"Considering a move to a government role next year\"\n        }\n      ]\n    },\n    {\n      \"name\": \"Priya Nair\",\n      \"role\": \"Public policy manager\",\n      \"org\": \"Lumen Labs\",\n      \"career_tags\": [\n        \"AI policy\",\n        \"Tech industry\"\n      ],\n      \"relationship_status\": \"connected\",\n      \"current_facts\": [\n        {\n          \"type\": \"career\",\n          \"text\": \"Leads public policy work at a tech company; most colleagues have law or public policy degrees\"\n        },\n        {\n          \"type\": \"interest\",\n          \"text\": \"Organizing a student panel on AI policy careers in the spring; looking for student groups to co-host\"\n        }\n      ]\n    }\n  ],\n  \"career_questions\": [\n    {\n      \"id\": 1,\n      \"text\": \"Getting into AI governance from economics\"\n    },\n    {\n      \"id\": 2,\n      \"text\": \"Think tank vs. tech company policy roles\"\n    },\n    {\n      \"id\": 3,\n      \"text\": \"Skills to build in the next 6 months\"\n    }\n  ]\n}",
+      "raw_output": "{\n  \"summary\": \"Daniel Okafor is a research scientist working on AI evaluations at a nonprofit lab, introduced to the student by Alex Chen. Across conversations, Daniel has shared helpful technical perspective on bridging policy and research. He is a key contact for understanding how technical evaluation metrics intersect with policy roles.\",\n  \"keep_in_mind\": [],\n  \"suggestions\": [\n    {\n      \"kind\": \"thank_you\",\n      \"with_person\": \"Daniel Okafor\",\n      \"title\": \"Send a thank you note\",\n      \"why\": \"Daniel shared valuable advice on technical requirements for policy roles and offered to review an AI bill memo.\",\n      \"priority\": 1,\n      \"timing_label\": \"In the next day or two\",\n      \"due_in_days\": 2,\n      \"draft\": \"Hi Daniel, thanks so much for taking the time to chat today. I really appreciated your advice on getting comfortable with technical evaluation papers, and I'll definitely let you know when I have a draft of the AI bill memo ready.\",\n      \"based_on_fact_ids\": [\n        7\n      ]\n    },\n    {\n      \"kind\": \"close_loop\",\n      \"with_person\": \"Alex Chen\",\n      \"title\": \"Update Alex on the introduction\",\n      \"why\": \"Alex introduced the student to Daniel Okafor.\",\n      \"priority\": 2,\n      \"timing_label\": \"After mid-January\",\n      \"due_in_days\": null,\n      \"draft\": \"Hi Alex, I wanted to let you know I spoke with Daniel Okafor recently. It was a really helpful conversation about evaluation metrics and policy, and I appreciate the introduction!\",\n      \"based_on_fact_ids\": []\n    }\n  ],\n  \"no_action_needed\": false,\n  \"candidate_decisions\": [\n    {\n      \"name\": \"Alex Chen\",\n      \"decision\": \"not_now\",\n      \"reason\": \"Alex is very busy until mid-January due to a grant deadline.\",\n      \"suggestion\": {\n        \"kind\": \"close_loop\",\n        \"with_person\": \"Alex Chen\",\n        \"title\": \"Update Alex on the introduction to Daniel\",\n        \"why\": \"Alex introduced the student to Daniel Okafor, and it is polite to close the loop.\",\n        \"priority\": 2,\n        \"timing_label\": \"After mid-January\",\n        \"due_in_days\": null,\n        \"draft\": \"Hi Alex, I wanted to let you know I spoke with Daniel Okafor recently. It was a great conversation about AI evaluations, and I really appreciate you connecting us!\",\n        \"based_on_fact_ids\": [\n          1\n        ]\n      }\n    },\n    {\n      \"name\": \"Priya Nair\",\n      \"decision\": \"not_relevant\",\n      \"reason\": \"The match on 'AI policy' is superficial since the conversation focused specifically on technical evaluation metrics for research roles rather than broader public policy.\",\n      \"suggestion\": null\n    }\n  ],\n  \"replaced_suggestion_ids\": [],\n  \"understanding\": \"Daniel Okafor is a research scientist at a nonprofit lab who was introduced to the student by Alex Chen. In your conversation, you discussed how policy professionals interact with evaluation metrics and what technical baseline is expected. He emphasized that evaluation-fluent policy people are rare, highlighting a specific skill to build over the next six months.\\n\\n* Daniel noted that policy professionals who understand evaluation metrics are rare and valuable in the field.\\n* He clarified that you do not need a computer science degree to do this work, but you do need to be comfortable reading technical papers.\\n* This adds a concrete technical skill-building angle to your goal of developing relevant competencies in the next six months.\\n* His insights give you a clearer picture of how nonprofit research labs operate compared to other settings.\",\n  \"ideas\": [\n    \"Exploring how technical evaluation metrics are actually used in policy decision-making\",\n    \"Finding ways to practice reading and summarizing technical AI papers\"\n  ],\n  \"gaps\": [\n    \"What specific evaluation benchmarks or methodologies are currently causing the most debate in policy circles\",\n    \"How nonprofit research labs evaluate policy staff without traditional technical backgrounds\"\n  ],\n  \"ways_to_continue\": [\n    - \"Discussing specific evaluation papers or frameworks\",\n    - \"Sharing an outline or draft of the AI bill memo\"\n  ],\n  \"question_updates\": [\n    {\n      \"question_id\": 3,\n      \"note\": \"Daniel noted that building comfort with reading technical evaluation papers is a key skill to develop.\"\n    }\n  ]\n}",
+      "parsed_output": null,
+      "validation_errors": "Schema validation failed: 1 validation error for ConversationOutcome\n  Invalid JSON: invalid number at line 68 column 6 [type=json_invalid, input_value='{\\n  \"summary\": \"Daniel ...evelop.\"\\n    }\\n  ]\\n}', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
+      "latency_ms": 4577,
+      "created_at": "2026-12-05T14:21:47"
+    }
+  ],
+  "memory_writes": [
+    {
+      "action": "update_profile",
+      "detail": {
+        "contact_id": 3,
+        "tags": "AI evaluations, AI research"
+      },
+      "created_at": "2026-12-05T14:21:43"
+    },
+    {
+      "action": "add_encounter",
+      "detail": {
+        "encounter_id": 3,
+        "contact_id": 3,
+        "date": "2026-12-05"
+      },
+      "created_at": "2026-12-05T14:21:43"
+    },
+    {
+      "action": "update_profile",
+      "detail": {
+        "contact_id": 3,
+        "role": "research scientist",
+        "org": "nonprofit lab"
+      },
+      "created_at": "2026-12-05T14:21:43"
+    },
+    {
+      "action": "set_contact_status",
+      "detail": {
+        "contact_id": 3,
+        "status": "connected"
+      },
+      "created_at": "2026-12-05T14:21:43"
+    },
+    {
+      "action": "add_fact",
+      "detail": {
+        "fact_id": 7,
+        "contact_id": 3,
+        "type": "career",
+        "text": "Works as a research scientist on AI evaluations at a nonprofit lab.",
+        "source": "conversation"
+      },
+      "created_at": "2026-12-05T14:21:43"
+    },
+    {
+      "action": "add_task",
+      "detail": {
+        "task_id": 4,
+        "owner": "them",
+        "kind": "commitment",
+        "text": "Review the student's AI bill memo if they write one."
+      },
+      "created_at": "2026-12-05T14:21:43"
+    },
+    {
+      "action": "add_evidence",
+      "detail": {
+        "evidence_id": 6,
+        "question_id": 3,
+        "stance": "supports"
+      },
+      "created_at": "2026-12-05T14:21:43"
+    }
+  ],
+  "state_after_save": {
+    "contact": {
+      "id": 3,
+      "name": "Daniel Okafor",
+      "role": "research scientist",
+      "org": "nonprofit lab",
+      "referred_by_contact_id": 1,
+      "created_at": "2026-12-05T14:21:23",
+      "how_met": "",
+      "tags": "AI evaluations, AI research",
+      "status": "connected",
+      "status_updated_at": "2026-12-05T14:21:43",
+      "memory_version": 6
+    },
+    "facts": [
+      {
+        "id": 7,
+        "type": "career",
+        "text": "Works as a research scientist on AI evaluations at a nonprofit lab.",
+        "status": "current",
+        "source": "conversation"
+      }
+    ],
+    "tasks": [
+      {
+        "id": 4,
+        "owner": "them",
+        "kind": "commitment",
+        "text": "Review the student's AI bill memo if they write one.",
+        "status": "open"
+      }
+    ],
+    "suggestions": [
+      {
+        "id": 4,
+        "contact_id": 3,
+        "kind": "thank_you",
+        "title": "Send a thank-you note to Daniel",
+        "status": "open",
+        "run_id": "baab7d04"
+      },
+      {
+        "id": 5,
+        "contact_id": 1,
+        "kind": "close_loop",
+        "title": "Update Alex on the conversation with Daniel",
+        "status": "open",
+        "run_id": "baab7d04"
+      }
+    ],
+    "referrals": [
+      {
+        "id": 1,
+        "referrer_contact_id": 1,
+        "encounter_id": 1,
+        "name": "Daniel Okafor",
+        "context": "Researcher who works on AI evaluations; Alex suggested talking to him",
+        "status": "promoted",
+        "contact_id": 3,
+        "created_at": "2026-12-05T14:21:09",
+        "updated_at": "2026-12-05T14:21:23"
+      }
+    ],
+    "all_contacts": [
+      {
+        "id": 1,
+        "name": "Alex Chen",
+        "status": "connected",
+        "referred_by_contact_id": null
+      },
+      {
+        "id": 2,
+        "name": "Priya Nair",
+        "status": "connected",
+        "referred_by_contact_id": null
+      },
+      {
+        "id": 3,
+        "name": "Daniel Okafor",
+        "status": "connected",
+        "referred_by_contact_id": 1
+      }
+    ]
+  }
+}

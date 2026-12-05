@@ -93,6 +93,20 @@ items = pipeline.merge_candidate_suggestions(r1b)
 ok(len(items) == 1 and items[0].with_person == "Alex Chen", "v2.1: decision's suggestion merged and pinned to Alex Chen")
 ok(pipeline.check_candidates(cands, r1b, "manual", items)["passed"], "v2.1: complete decision passes the check")
 
+# ---- v2.2: R3 duplicate (loose copy in suggestions + cited copy in decision) -> decision's copy wins ----
+r3 = ConversationOutcome(summary="", keep_in_mind=[], no_action_needed=False, understanding="", ideas=[], gaps=[],
+                         ways_to_continue=[], question_updates=[],
+                         suggestions=[{"kind": "close_loop", "with_person": "Alex Chen", "title": "Update Alex",
+                                       "why": "x", "timing_label": "After mid-January", "based_on_fact_ids": []}],
+                         candidate_decisions=[{"name": "Alex Chen", "decision": "not_now", "reason": "busy",
+                                               "suggestion": {"kind": "close_loop", "with_person": "Alex Chen",
+                                                              "title": "Update Alex", "why": "x",
+                                                              "timing_label": "After mid-January",
+                                                              "based_on_fact_ids": busy}}])
+items = pipeline.merge_candidate_suggestions(r3)
+ok(len(items) == 1 and items[0].based_on_fact_ids == busy, "v2.2: one Alex suggestion kept, the one citing his busy period")
+ok(pipeline.check_candidates(cands, r3, "manual", items)["passed"], "v2.2: R3-style output now passes the check")
+
 # ---- regression: thin notes (T5-like) produce no candidates ----
 jordan = db.add_contact("Jordan Lee", how_met="Career fair")
 e5 = pipeline.apply_extraction(jordan, "2026-12-05", T5, pipeline.extract(jordan, "2026-12-05", T5)[0], "manual")
